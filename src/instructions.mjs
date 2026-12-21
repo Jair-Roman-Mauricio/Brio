@@ -41,7 +41,10 @@ const builtins = [
   ["Describe thirst as a state.", "Use be with thirsty."],
   ["This is a negative command.", "A negative command starts with don’t."],
   ["The object is inside.", "In means inside."],
-  ["Sam is one person.", "Add -s with he or she in the simple present."],
+  [
+    "The subject is one person.",
+    "Add -s with he or she in the simple present.",
+  ],
   [
     "The auxiliary already marks the third person.",
     "Use the base verb after does or doesn’t.",
@@ -77,11 +80,12 @@ const builtins = [
 ];
 
 function localText(d, c, i) {
+  if (c.alternate) return c.alternate;
   const [hint, why] = builtins[d.seed * 6 + i];
   const example = c.q.slice(c.q.indexOf("\n") + 1);
   const q = [
     "Fill in the blank.\n" + example,
-    "Correct only the part in brackets.\n" + example,
+    "Choose the correct replacement for the part in brackets.\n" + example,
     "Which sentence is correct?",
   ][(d.version - 1) % 3];
   return { q, hint, why };
@@ -109,14 +113,15 @@ export function givesAnswer(text, answer) {
 export function spanishSource(text, answer) {
   if (!text?.trim() || givesAnswer(text, answer)) return false;
   // Catch common cases where the provider returned the English exercise.
-  return (
-    !/\b(?:the|your|you|she|they|we|his|her|are|is|wants?|write|translate|sister|brother|this|that|have|has|my|our|it's)\b/i.test(
-      text,
-    ) ||
-    /[¿¡ñáéíóú]|\b(?:es|en|una|un|las?|los?|con|del?|est[aá]|eres|tienes|quieres|dices|tu|mi|su|soy|para|que)\b/i.test(
-      text,
-    )
-  );
+  const en =
+    text.match(
+      /\b(?:the|your|you|she|they|we|his|her|are|is|wants?|write|translate|sister|brother|this|that|have|has|my|our|it's|class|school|he|i|am|from|to|in|lives?|works?|and|at|it|today)\b/gi,
+    ) || [];
+  const es =
+    text.match(
+      /\b(?:es|en|una|un|las?|los?|con|del?|está|están|eres|tienes|quieres|dices|tu|mi|su|soy|para|que|por|tiene|hay|son|al|el|me|no|nos|hablas|cada|muy|se|hoy)\b/gi,
+    ) || [];
+  return !en.length || es.length > en.length;
 }
 
 function contextCard(d, c) {
@@ -132,10 +137,13 @@ function contextCard(d, c) {
     // Preserve all constraints if the old translation cannot be split safely.
     if (!task) source = spanish?.q;
   }
-  const missingSource = !source;
+  const missingSource =
+    !source ||
+    givesAnswer(source, c.answer) ||
+    (!c.situation && !spanishSource(source, c.answer));
   return {
     ...c,
-    q: source || "",
+    q: missingSource ? "" : source,
     missingSource,
     task: task && !givesAnswer(task, c.answer) ? task : undefined,
     hint: givesAnswer(text.hint, c.answer)
@@ -186,12 +194,27 @@ export async function changeLanguage(d, lang, api) {
     }),
   });
   const rows = Array.isArray(result?.cards) ? result.cards : [];
+  if (
+    rows.length !== d.cards.length ||
+    new Set(rows.map((row) => row?.id)).size !== rows.length
+  )
+    throw Error("El proveedor no identificó cada ejercicio una sola vez.");
   next.cards = d.cards.map((c, i) => {
     const t = rows.find((x) => x?.id === i);
     if (
       !["q", "why", "hint"].every(
         (k) => typeof t?.[k] === "string" && t[k].trim() && t[k].length < 5000,
       ) ||
+      (c.answer.trim().length >= 4 &&
+        (givesAnswer(t.hint, c.answer) ||
+          (!givesAnswer(translate[i].q, c.answer) &&
+            givesAnswer(t.q, c.answer)))) ||
+      (d.method !== "lang" &&
+        (
+          translate[i].q.match(
+            /"[^"\n]+"|“[^”\n]+”|\x60[^\x60]+\x60|\d+(?:[.,]\d+)?/g,
+          ) || []
+        ).some((fragment) => !t.q.includes(fragment))) ||
       (d.method === "lang" &&
         (givesAnswer(t.q, c.answer) ||
           givesAnswer(t.hint, c.answer) ||

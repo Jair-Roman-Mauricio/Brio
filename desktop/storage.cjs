@@ -11,6 +11,25 @@ function createStorage(dir) {
       throw Error("Mazo inválido.");
     return "capturas-" + id + ".json";
   }
+  function checked(data) {
+    if (
+      !Array.isArray(data?.decks) ||
+      data.decks.some(
+        (d) =>
+          !d ||
+          typeof d.id !== "string" ||
+          typeof d.title !== "string" ||
+          !Array.isArray(d.cards) ||
+          !Array.isArray(d.history) ||
+          (d.session &&
+            (!Array.isArray(d.session.order) ||
+              !Array.isArray(d.session.entries))),
+      ) ||
+      new Set(data.decks.map((d) => d.id)).size !== data.decks.length
+    )
+      throw Error("Biblioteca inválida.");
+    return data;
+  }
   return {
     atomic,
     library: {
@@ -35,10 +54,14 @@ function createStorage(dir) {
         ),
       load: () =>
         fs.existsSync(path.join(dir, "library.json"))
-          ? JSON.parse(fs.readFileSync(path.join(dir, "library.json"), "utf8"))
+          ? checked(
+              JSON.parse(
+                fs.readFileSync(path.join(dir, "library.json"), "utf8"),
+              ),
+            )
           : null,
       save: (data) => {
-        if (!Array.isArray(data.decks)) throw Error("Biblioteca inválida.");
+        checked(data);
         atomic("library.json", JSON.stringify(data));
         return true;
       },

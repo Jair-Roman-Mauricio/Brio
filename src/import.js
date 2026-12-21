@@ -44,6 +44,7 @@ export async function readFile(file) {
     throw Error("El archivo supera 25 MB. Divide el documento.");
   if (native.includes(ext)) return window.brio.extract(file);
   let text;
+  const warnings = [];
   if (/\.pdf$/i.test(file.name)) {
     const pdf = await import("pdfjs-dist/build/pdf.mjs");
     const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
@@ -59,14 +60,24 @@ export async function readFile(file) {
       if (doc.numPages > 150)
         throw Error("Divide el PDF en secciones de hasta 150 páginas.");
       for (let i = 1; i <= doc.numPages; i++) {
-        const page = await doc.getPage(i);
-        let bits = (await page.getTextContent()).items
-          .map((x) => x.str + (x.hasEOL ? "\n" : " "))
-          .join("")
-          .trim();
-        if (!bits) bits = await scanPage(page);
-        page.cleanup();
-        if (bits) pages.push("Página " + i + "\n" + bits);
+        let page;
+        try {
+          page = await doc.getPage(i);
+          let bits = (await page.getTextContent()).items
+            .filter((x) => typeof x.str === "string")
+            .map((x) => x.str + (x.hasEOL ? "\n" : " "))
+            .join("")
+            .trim();
+          if (!bits) bits = await scanPage(page);
+          if (bits) pages.push("Página " + i + "\n" + bits);
+          else
+            warnings.push(file.name + " · Página " + i + " sin texto legible.");
+        } catch (e) {
+          if (e.name === "AbortError" || /cancelad/i.test(e.message)) throw e;
+          warnings.push(file.name + " · Página " + i + " · " + e.message);
+        } finally {
+          page?.cleanup();
+        }
       }
       text = pages.join("\n\n");
     } finally {
@@ -78,6 +89,7 @@ export async function readFile(file) {
     throw Error(
       "Formato no compatible. Elige un documento, imagen, audio o video.",
     );
-  if (!text.trim()) throw Error("No se encontró texto legible en el archivo.");
-  return { text: text.trim() };
+  if (!text.trim())
+    throw Error(warnings[0] || "No se encontró texto legible en el archivo.");
+  return { text: text.trimEnd(), warnings };
 }

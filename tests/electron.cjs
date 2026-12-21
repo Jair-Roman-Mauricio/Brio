@@ -81,7 +81,10 @@ let server = http.createServer(async (req, res) => {
                           id,
                           q: task.includes("posesivo")
                             ? "Write the sentence in English using the correct possessive and the verb be."
-                            : "Complete the greeting at school " + id,
+                            : "Complete the greeting at school " +
+                              id +
+                              " version " +
+                              task.match(/versión (\d+)/)?.[1],
                           hint: "A greeting",
                           why: "Use a greeting.",
                         })),
@@ -100,14 +103,20 @@ async function run() {
   const dir = fs.mkdtempSync(path.resolve("test-results/session-"));
   app = await electron.launch({
     executablePath: process.argv[2] || require("electron"),
-    args: [...(process.argv[2] ? [] : ["."]), "--user-data-dir=" + dir],
+    args: process.argv[2]
+      ? ["--user-data-dir=" + dir]
+      : [".", "--user-data-dir=" + dir],
+    env: { ...process.env, BRIO_QA_DIR: dir, HOME: dir, USERPROFILE: dir },
     timeout: 18000,
   });
+  assert.equal(await app.evaluate(({ app }) => app.getPath("userData")), dir);
   p = await app.firstWindow();
   p.setDefaultTimeout(4500);
   p.on("console", (m) => {
-    if (m.type() === "error" || m.type() === "warning")
+    if (m.type() === "error" || m.type() === "warning") {
+      errors.push(m.text().slice(0, 190));
       console.log(m.text().slice(0, 190));
+    }
   });
   p.on("pageerror", (e) => {
     errors.push(e.message);
@@ -386,10 +395,18 @@ async function run() {
   const question = p.locator("main h2").last();
   const first = await question.innerText();
   await lang.selectOption("en");
+  await p
+    .locator("main h2")
+    .filter({ hasText: /Fill in/ })
+    .waitFor();
   assert.match(await question.innerText(), /Fill in/);
   await click("Pista");
   await shot("challenge-quiz-mobile");
   await lang.selectOption("es");
+  await p
+    .locator("main h2")
+    .filter({ hasText: /Completa/ })
+    .waitFor();
   assert.equal(await question.innerText(), first);
   await size(1340, 890);
   await shot("challenge-quiz");
@@ -765,11 +782,19 @@ async function run() {
   await click("Aclarar consigna · IA");
   await p.getByText("Explicación de prueba").waitFor();
   await p.locator("textarea").fill("Primero y segundo");
+  fail = true;
+  await click("Comprobar");
+  await p.getByText(/Límite de uso/).waitFor();
+  assert.equal(await p.locator(".feedback").count(), 0);
+  assert.equal(await p.locator("textarea").inputValue(), "Primero y segundo");
+  fail = false;
   await click("Comprobar");
   await p.getByText("¡Bien hecho!").waitFor();
   await p.reload();
   await p.locator(".tile").first().click();
   await click("Continuar");
+  await p.getByText("¡Bien hecho!").waitFor();
+  assert.equal(await p.locator("textarea").inputValue(), "Primero y segundo");
   await click("Pausar");
   if (process.env.BRIO_FIXTURES) {
     await click("Materiales");

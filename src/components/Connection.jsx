@@ -148,6 +148,7 @@ export function Setup({ status, done, first, close, onCatalog }) {
               value={base}
               onChange={(e) => {
                 B(e.target.value);
+                K("");
                 resetList();
               }}
             />

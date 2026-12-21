@@ -62,6 +62,7 @@ En el primer inicio puedes **explorar sin clave** con cinco mazos de inglés. Pa
 | --- | --- |
 | `npm test` | Valida las reglas de estudio y la gestión de descargas |
 | `node tests/native.cjs` | Comprueba las dependencias multimedia de la plataforma |
+| `npm run test:stress` | Comprueba la pausa, los diez métodos, 1 000 mazos y pantallas estrechas con zoom de hasta 200 % |
 | `npm run test:ui` | Ejecuta Electron con Playwright, un perfil temporal y una API simulada |
 | `npm run pack` | Genera la aplicación para el sistema y la arquitectura actuales en `release/` |
 

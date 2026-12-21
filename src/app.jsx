@@ -53,7 +53,7 @@ import {
   goals,
   empty,
 } from "./engine.mjs";
-import { initial, localRound } from "./english.mjs";
+import { upgradeLibrary, localRound } from "./english.mjs";
 import { createPortal } from "react-dom";
 import { zipSync } from "fflate";
 import { Images, Download } from "lucide-react";
@@ -309,8 +309,14 @@ function Picker({ data, set }) {
     </div>
   );
 }
+const searchKey = (text) =>
+  text
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u0301\u0308]/g, "");
 function App({ initialData, initStatus }) {
-  const [db, DB] = use(initialData || initial()),
+  const [db, DB] = use(() => upgradeLibrary(initialData)),
     [status, Status] = use(initStatus),
     [page, Page] = use("Inicio"),
     [modal, ModalSet] = use(
@@ -360,22 +366,68 @@ function App({ initialData, initStatus }) {
     .flatMap((deck) => deck.history.map((row) => ({ ...row, deck })))
     .sort((a, b) => b.at - a.at);
   const due = decks.filter((x) => x.due && x.due <= Date.now());
-  const reset = () => {
-    Hint(false);
-    Review(null);
-    Reply("");
+  const reset = (pending) => {
+    Hint(pending?.hint ?? false);
+    Review(pending?.review ?? null);
+    Reply(pending?.reply ?? "");
     Extra("");
-    Flip(false);
+    Flip(pending?.flip ?? false);
   };
   function save(next) {
     dbref.current = next;
     DB(next);
+    persist(next);
+  }
+  function persist(next) {
     api
       .save(next)
       .catch(() =>
         Err("No se pudo guardar en el equipo. Verifica el espacio disponible."),
       );
   }
+  // Keep the live deck in sync on every edit. Coalesce writes, but flush
+  // immediately when the learner pauses, reveals a solution or leaves.
+  const writing = useRef(null);
+  useEffect(() => {
+    function flush() {
+      if (writing.current !== null) {
+        clearTimeout(writing.current);
+        writing.current = null;
+        persist(dbref.current);
+      }
+    }
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [page, id, index]);
+  useEffect(() => {
+    if (page !== "Estudiar" || !s) return;
+    const pending = { reply, review, hint, flip };
+    if (!s.pending && !reply && !review && !hint && !flip) return;
+    if (Object.keys(pending).every((k) => s.pending?.[k] === pending[k]))
+      return;
+    const current = dbref.current;
+    const next = {
+      ...current,
+      decks: current.decks.map((deck) =>
+        deck.id === id
+          ? { ...deck, session: { ...deck.session, pending } }
+          : deck,
+      ),
+    };
+    dbref.current = next;
+    DB(next);
+    clearTimeout(writing.current);
+    writing.current = null;
+    if (review || hint || flip) persist(next);
+    else
+      writing.current = setTimeout(() => {
+        writing.current = null;
+        persist(dbref.current);
+      }, 250);
+  }, [page, id, index, reply, review, hint, flip]);
   const recents = useRecentMotion(decks[0]?.id, menu, MenuSet);
   function put(x) {
     if (dbref.current.decks[0]?.id !== x.id) recents.capture();
@@ -403,7 +455,7 @@ function App({ initialData, initStatus }) {
     if (x.round >= 3) return renew(x);
     Id(x.id);
     put(start(x));
-    reset();
+    reset(x.session?.pending);
     nav("Estudiar");
   }
   function show(m) {
@@ -453,7 +505,8 @@ function App({ initialData, initStatus }) {
       const parts = [previous?.source ?? note],
         frames = [...(previous?.frames || [])],
         warnings = [...(previous?.warnings || [])];
-      let added = 0;
+      let added = 0,
+        firstName;
       for (const f of files) {
         Busy("Leyendo " + f.name);
         try {
@@ -469,6 +522,7 @@ function App({ initialData, initStatus }) {
               ...data.frames.map((img) => ({ ...img, file: f.name })),
             );
           if (data.warnings) warnings.push(...data.warnings);
+          firstName ??= f.name;
           added++;
         } catch (e) {
           if (errorText(e).includes("cancelada")) throw e;
@@ -477,13 +531,19 @@ function App({ initialData, initStatus }) {
       }
       if (!added) throw Error(warnings.join(" · "));
       const title =
-        previous?.title || files[0].name.replace(/\.[^.]+$/, "").slice(0, 110);
+        previous?.title?.trim() ||
+        firstName.replace(/\.[^.]+$/, "").slice(0, 110);
       const source = parts.filter(Boolean).join("\n\n");
-      const opts = previous?.source
-        ? previous
-        : page === "Métodos"
-          ? planner
-          : null;
+      const opts =
+        previous &&
+        (previous.source ||
+          previous.area !== "General" ||
+          previous.method !== "choice" ||
+          previous.count !== 5)
+          ? previous
+          : page === "Métodos"
+            ? planner
+            : null;
       setup(source, title, {
         ...opts,
         title,
@@ -581,6 +641,7 @@ function App({ initialData, initStatus }) {
       try {
         assess(await grade(c, reply, d.method, api, languageOf(d)));
       } catch (e) {
+        if (connected || playing || /cancelad/i.test(errorText(e))) throw e;
         Review({ manual: true, comment: errorText(e) });
       }
     });
@@ -615,7 +676,7 @@ function App({ initialData, initStatus }) {
         throw Error("No se recibió la explicación. Reintenta.");
       if (
         !review &&
-        d.method === "lang" &&
+        (d.method === "lang" || c.answer.trim().length >= 5) &&
         givesAnswer(data.explanation, c.answer)
       )
         throw Error(
@@ -635,7 +696,7 @@ function App({ initialData, initStatus }) {
       ...s.entries,
       { ...c, cardIndex: index, reply, ok: review.ok, comment: review.comment },
     ];
-    const next = { ...d, session: { ...s, entries } };
+    const next = { ...d, session: { ...s, entries, pending: null } };
     reset();
     if (entries.length === d.cards.length) {
       const ended = finish(next);
@@ -850,7 +911,7 @@ function App({ initialData, initStatus }) {
       />
       {list(
         decks.filter((x) =>
-          (x.title + " " + x.area).toLowerCase().includes(query.toLowerCase()),
+          searchKey(x.title + " " + x.area).includes(searchKey(query)),
         ),
       )}
     </>
@@ -924,7 +985,7 @@ function App({ initialData, initStatus }) {
         >
           <ChevronLeft />
         </button>
-        <h2 className="grow">{d.title}</h2>
+        <h2 className="grow route-title">{d.title}</h2>
         <button className="primary" onClick={() => study(d)}>
           {d.round === 3 ? "Renovar" : s ? "Continuar" : "Estudiar mazo"}
         </button>
@@ -997,12 +1058,7 @@ function App({ initialData, initStatus }) {
                     onClick={() => {
                       if (s || d.round === 3) study(d);
                       else {
-                        let x = start(d);
-                        x.session.order = [
-                          i,
-                          ...x.session.order.filter((j) => j !== i),
-                        ];
-                        study(x);
+                        study(start(d, i));
                       }
                     }}
                   >

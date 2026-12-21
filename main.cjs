@@ -37,6 +37,13 @@ function openWindow() {
   });
   win.loadFile(page);
 }
+// If test isolation fails, stop before opening any library or credentials.
+if (
+  process.env.BRIO_QA_DIR &&
+  app.getPath("userData") !== process.env.BRIO_QA_DIR
+) {
+  throw Error("El perfil de pruebas no está aislado.");
+}
 app.setName("Brío");
 if (!app.requestSingleInstanceLock()) app.quit();
 else {

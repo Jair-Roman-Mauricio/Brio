@@ -113,7 +113,7 @@ export const norm = (s) =>
   s
     .toLowerCase()
     .normalize("NFKC")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/[^\p{L}\p{N}+\-*/=<>#%]+/gu, " ")
     .trim();
 export function unique(q, prior) {
   const a = norm(q),
@@ -178,6 +178,7 @@ function adaptCard(x, method, previous) {
     !x ||
     typeof x.q !== "string" ||
     typeof x.answer !== "string" ||
+    typeof x.hint !== "string" ||
     typeof x.why !== "string"
   )
     return null;
@@ -233,7 +234,7 @@ function adaptCard(x, method, previous) {
   return x;
 }
 
-export function validate(raw, d, old) {
+export function validate(raw, d, old = []) {
   let got = [];
   for (const row of Array.isArray(raw?.cards) ? raw.cards : []) {
     const x = adaptCard(row, d.method, got.at(-1));
@@ -244,6 +245,23 @@ export function validate(raw, d, old) {
           x[k].trim().length > 0 &&
           x[k].length < 4000,
       )
+    )
+      continue;
+    if (
+      ["answer", "q", "hint", "why", "topic"].some((k) =>
+        /^(?:\.{3}|…|n\/a|null|undefined|tbd|placeholder|respuesta de referencia|pista sin solución|concepto breve|situación y pregunta inequívoca)$/i.test(
+          x[k].trim(),
+        ),
+      )
+    )
+      continue;
+    const leaks = (text) =>
+      givesAnswer(text, x.answer) &&
+      (x.answer.trim().length >= 4 ||
+        /\b(?:respuesta|answer|solution|solución)\b/i.test(text));
+    if (
+      leaks(x.hint) ||
+      (["choice", "flash", "recall", "lang"].includes(d.method) && leaks(x.q))
     )
       continue;
     const prompt = d.method === "lang" ? x.situation : x.q;
@@ -261,7 +279,12 @@ export function validate(raw, d, old) {
           (v) => typeof v === "string" && v.trim() && v.length < 900,
         ) ||
         new Set(x.options.map(norm)).size !== 4 ||
-        !x.options.includes(x.answer)
+        !x.options.includes(x.answer) ||
+        x.options.some((option) =>
+          /^(?:[.]{3}|…|_{3,}|(?:opción|option) [a-d1-4])$/i.test(
+            option.trim(),
+          ),
+        )
       )
         continue;
       options = shuffle(x.options);
@@ -336,6 +359,7 @@ const rubrics = {
   lang: "Acepta frases equivalentes que cumplan el objetivo comunicativo y la regla pedida.",
 };
 export async function grade(c, reply, method, api, lang = "es") {
+  if (!reply.trim()) throw Error("Escribe una respuesta.");
   if (c.options.length || reply.trim() === c.answer.trim())
     return { ok: reply.trim() === c.answer.trim() };
   const r = await api.ask({
@@ -353,7 +377,11 @@ export async function grade(c, reply, method, api, lang = "es") {
       reply,
     }),
   });
-  if (typeof r?.ok !== "boolean" || typeof r.comment !== "string")
+  if (
+    typeof r?.ok !== "boolean" ||
+    typeof r.comment !== "string" ||
+    !r.comment.trim()
+  )
     throw Error("No se pudo corregir la respuesta.");
   return { ok: r.ok, comment: r.comment.slice(0, 1200) };
 }
@@ -379,20 +407,52 @@ export function finish(d) {
     due: Date.now() + [0, 1, 3, 7, 14, 30][Math.min(streak, 5)] * 86400000,
   };
 }
-export function start(d) {
+// Choose the most frequent remaining topic first. Ties retain the weak-topic
+// priority of the shuffled input. A requested first card takes precedence.
+export function interleave(order, cards, prev) {
+  const groups = new Map();
+  for (const i of order) {
+    const key = norm(cards[i].topic);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(i);
+  }
+  const result = [];
+  while (result.length < order.length) {
+    const available = [...groups]
+      .filter(([, queue]) => queue.length)
+      .sort((a, b) => b[1].length - a[1].length);
+    const [key, queue] =
+      available.find(([topic]) => topic !== prev) || available[0];
+    result.push(queue.shift());
+    prev = key;
+  }
+  return result;
+}
+export function start(d, first) {
   if (d.round >= 3)
     throw Error("Esta versión ya tuvo tres rondas. Renueva las preguntas.");
   if (d.session) return d;
+  let order = shuffle(d.cards.map((_, i) => i)).sort(
+    (a, b) =>
+      Number(d.weak.includes(d.cards[b].topic)) -
+      Number(d.weak.includes(d.cards[a].topic)),
+  );
+  const target = order.includes(first);
+  if (target) order = order.filter((i) => i !== first);
+  if (d.method === "mix")
+    order = interleave(
+      order,
+      d.cards,
+      target ? norm(d.cards[first].topic) : undefined,
+    );
+  if (target) order.unshift(first);
   return {
     ...d,
-    session: {
-      order: shuffle(d.cards.map((_, i) => i)).sort(
-        (a, b) =>
-          Number(d.weak.includes(d.cards[b].topic)) -
-          Number(d.weak.includes(d.cards[a].topic)),
-      ),
-      entries: [],
-    },
+    cards:
+      d.method === "choice"
+        ? d.cards.map((card) => ({ ...card, options: shuffle(card.options) }))
+        : d.cards,
+    session: { order, entries: [] },
   };
 }
 export const empty = {

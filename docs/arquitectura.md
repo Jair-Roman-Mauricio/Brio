@@ -41,7 +41,7 @@ flowchart LR
 
 Al crear un mazo, el motor combina material, área, método y objetivo. Valida que el proveedor entregue suficientes ejercicios, que los campos estén completos y que las opciones contengan la solución. Usa coincidencias de palabras para detectar repeticiones. No detecta todas las equivalencias semánticas.
 
-Una ronda guarda las respuestas confirmadas. Reanudar continúa en la primera pregunta pendiente. Al completar tres rondas, la siguiente versión conserva el historial y prioriza los temas fallados. Si falla la API, la aplicación conserva la versión anterior y ofrece reintentar. Los cinco mazos de demostración tienen variantes preparadas de antemano.
+La sesión guarda el orden de las fichas, las respuestas confirmadas y un borrador pendiente con la respuesta, la pista, el modo ficha y la corrección. Se agrupan las pulsaciones durante 250 ms y se escribe al pausar. Al avanzar se limpia el borrador. Desafío conserva su propio estado en memoria. Al completar tres rondas, la siguiente versión conserva el historial y prioriza los temas fallados. Si falla la API, la aplicación conserva la versión anterior y ofrece reintentar. Los cinco mazos de demostración tienen variantes preparadas de antemano.
 
 ## Recursos del dispositivo
 
@@ -67,6 +67,7 @@ Los documentos e imágenes se limitan a 25 MB por archivo y los PDF a 150 págin
 
 Con Node.js 24, ejecuta `npm ci`, `npm test` y `node tests/native.cjs`. Para iniciar la interfaz, ejecuta `npm start`. En macOS, si tienes Swift y deseas activar Vision, ejecuta `swiftc -O native/recognize.swift -o resources/recognize` antes de empaquetar.
 
+- `npm run test:stress` verifica los diez métodos en un perfil vacío, carga una biblioteca sintética de mil mazos y mide la interfaz en seis tamaños y niveles de zoom. Guarda en `test-results/stress-*/` el informe JSON y las capturas.
 - `npm run test:ui` usa un perfil separado, una API de prueba en localhost y el material de `tests/ejemplo.txt`. Guarda las capturas en `test-results/`. No utiliza la conexión de tu sesión personal.
 - `BRIO_DOWNLOAD_TEST=1` activa la prueba de descarga con acceso a internet. `BRIO_FIXTURES` admite una carpeta opcional de archivos multimedia de prueba. El flujo principal es independiente de esos archivos.
 - `npm run pack` genera el paquete de la plataforma actual. No mezcles binarios de plataformas diferentes. El [flujo de integración](../.github/workflows/desktop.yml) instala dependencias, ejecuta las pruebas unitarias, comprueba los módulos nativos y empaqueta para cada sistema. La prueba interactiva con Playwright se ejecuta por separado.

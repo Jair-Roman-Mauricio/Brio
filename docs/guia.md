@@ -7,7 +7,7 @@
 3. Elige área, objetivo, método y cantidad. Para un mazo existente usa **Cambiar método**. Cambiar de método o regenerar sustituye los ejercicios y descarta cualquier ronda incompleta. Conserva las rondas terminadas.
 4. **Ruta** muestra los temas. Una sesión iniciada se reanuda desde la primera pregunta pendiente. Las respuestas se registran al pulsar **Siguiente** o **Ver resultados**. **Materiales** permite leer el texto y las soluciones. **Progreso** conserva el historial.
 5. Si la pregunta es confusa, usa **Aclarar consigna**. La pista ya forma parte de la tarjeta. Revelar la solución marca el tema para repaso. En **Modo ficha** puedes responder mentalmente y autoevaluarte.
-6. Los fallos de la última ronda se priorizan en la siguiente. Tras tres rondas completas, incluso si aciertas todo, se intenta generar una versión nueva. Una pausa no cuenta. Si falla la generación no hay una cuarta ronda de la versión agotada. Conecta el proveedor o reintenta la renovación. Puedes regenerar manualmente antes del límite.
+6. Los fallos de la última ronda se priorizan en la siguiente. Tras tres rondas completas, incluso si aciertas todo, se intenta generar una versión nueva. Pausar o cerrar conserva el borrador y el resultado de la ficha actual. Al reanudar, una solución revelada sigue marcada como fallo. Las pausas no cuentan como rondas. Si falla la generación no hay una cuarta ronda de la versión agotada. Conecta el proveedor o reintenta la renovación. Puedes regenerar manualmente antes del límite.
 
 ## Desafío
 
@@ -19,7 +19,7 @@ Para ganar, acierta todos los ejercicios antes de agotar las vidas. Tras el quin
 
 En **Inglés**, **Otros idiomas** e **Inglés en contexto**, el selector de español o inglés está junto a la consigna y también al configurar el mazo. Cambia las instrucciones, las pistas y la explicación. En **Inglés en contexto**, la situación que debes expresar permanece en español aunque elijas instrucciones en inglés. Si un mazo antiguo solo tiene el texto en inglés, pulsa **Preparar en español · IA** para recuperar las situaciones con tu proveedor. Mantiene las opciones, la respuesta esperada y lo que ya escribiste.
 
-Los cinco mazos incluidos tienen textos en ambos idiomas. Cuando una opción lleva la marca **IA**, la primera traducción de esa versión envía enunciados, pistas y explicaciones a tu proveedor. Puede tener costo. Brío guarda el resultado junto al mazo para volver a cambiar de idioma sin repetir la consulta.
+Los cinco mazos incluidos tienen textos en ambos idiomas. Sin conexión, cada mazo alterna entre tres series de seis ejercicios. Primero se completan frases, después se corrigen errores y por último se eligen oraciones completas. Las opciones se vuelven a mezclar al iniciar cada ronda. Cuando una opción lleva la marca **IA**, la primera traducción de esa versión envía enunciados, pistas y explicaciones a tu proveedor. Puede tener costo. Brío guarda el resultado junto al mazo para volver a cambiar de idioma sin repetir la consulta.
 
 ## Importación
 

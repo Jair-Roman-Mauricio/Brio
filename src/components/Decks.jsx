@@ -101,10 +101,14 @@ export function RecentCard({ deck, selected, open }) {
 }
 
 export function Card({ d, open }) {
-  const r = last(d),
+  const r = last(d)?.version === d.version ? last(d) : null,
     idx = d.seed ?? A.indexOf(d.area);
   return (
-    <button className={"tile tone" + (idx % 5)} onClick={() => open(d)}>
+    <button
+      title={d.title}
+      className={"tile tone" + (idx % 5)}
+      onClick={() => open(d)}
+    >
       <div className="between">
         <span className="deckArt">{img(deckIcon(d), 56)}</span>
         <ChevronRight />

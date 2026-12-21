@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { Modal } from "./Controls";
@@ -7,19 +7,24 @@ export function Editor({ title, ...props }) {
   const [large, expand] = useState(false);
   const small = useRef(null),
     big = useRef(null);
+  const selection = useRef(null);
   function switchSize(next) {
     const from = (next ? small : big).current;
-    const start = from.selectionStart,
-      end = from.selectionEnd;
+    selection.current = [
+      from.selectionStart,
+      from.selectionEnd,
+      from.selectionDirection,
+    ];
     expand(next);
-    requestAnimationFrame(() => {
-      const field = (next ? big : small).current;
-      if (field) {
-        field.focus({ preventScroll: true });
-        field.setSelectionRange(start, end);
-      }
-    });
   }
+  // Apply the selection once the dialog is open, before the next input event.
+  useEffect(() => {
+    if (!selection.current) return;
+    const field = (large ? big : small).current;
+    field.focus({ preventScroll: true });
+    field.setSelectionRange(...selection.current);
+    selection.current = null;
+  }, [large]);
   return (
     <span className="longText">
       <textarea aria-label={title} ref={small} {...props} />
