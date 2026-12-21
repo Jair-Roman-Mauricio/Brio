@@ -40,7 +40,11 @@ async function check() {
         worked: { steps: "2+2 = ___" },
         teach: { example: "Un ejemplo sencillo" },
         case: { scenario: "El cliente saluda." },
-        lang: { situation: "Es lunes por la mañana." },
+        lang: {
+          situation: "Es lunes por la mañana.",
+          q: "Escribe la oración usando be.",
+          answer: "It’s Monday morning.",
+        },
         blur: { points: ["uno", "dos", "tres"] },
       }[method],
     };
@@ -66,7 +70,15 @@ async function check() {
     await assert.rejects(generate(d, fake));
     d = await generate(d, {
       ask: async () => ({
-        cards: [{ ...sample, q: "¿Qué regla aplica a la forma plural?" }],
+        cards: [
+          {
+            ...sample,
+            ...(method === "lang"
+              ? { situation: "En la plaza hay dos perros." }
+              : {}),
+            q: "¿Qué regla aplica a la forma plural?",
+          },
+        ],
       }),
     });
     assert.equal(d.version, 2);

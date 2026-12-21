@@ -17,7 +17,7 @@ Para ganar, acierta todos los ejercicios antes de agotar las vidas. Tras el quin
 
 ## Idioma de las indicaciones
 
-En **Inglés**, **Otros idiomas** e **Inglés en contexto**, el selector de español o inglés está junto a la consigna y también al configurar el mazo. Cambia las instrucciones, el enunciado, las pistas y la explicación. Mantiene las opciones, la respuesta esperada y lo que ya escribiste.
+En **Inglés**, **Otros idiomas** e **Inglés en contexto**, el selector de español o inglés está junto a la consigna y también al configurar el mazo. Cambia las instrucciones, las pistas y la explicación. En **Inglés en contexto**, la situación que debes expresar permanece en español aunque elijas instrucciones en inglés. Si un mazo antiguo solo tiene el texto en inglés, pulsa **Preparar en español · IA** para recuperar las situaciones con tu proveedor. Mantiene las opciones, la respuesta esperada y lo que ya escribiste.
 
 Los cinco mazos incluidos tienen textos en ambos idiomas. Cuando una opción lleva la marca **IA**, la primera traducción de esa versión envía enunciados, pistas y explicaciones a tu proveedor. Puede tener costo. Brío guarda el resultado junto al mazo para volver a cambiar de idioma sin repetir la consulta.
 

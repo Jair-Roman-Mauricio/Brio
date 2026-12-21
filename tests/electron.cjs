@@ -43,6 +43,28 @@ let server = http.createServer(async (req, res) => {
     hint: "Es un saludo",
     why: "Hello significa hola",
   }));
+  if (q.metodo === "lang") {
+    const situations = [
+      "La hermana de Carlos está en clase.",
+      "El perro de Ana está en casa.",
+      "Los hijos de Juan están en el parque.",
+    ];
+    const solutions = [
+      "His sister is in class.",
+      "Her dog is at home.",
+      "His children are in the park.",
+    ];
+    cards.length = 3;
+    cards.forEach((card, i) =>
+      Object.assign(card, {
+        situation: situations[i],
+        answer: solutions[i],
+        q: "Escribe la oración en inglés usando el posesivo correcto y el verbo be.",
+        hint: "Piensa en el dueño.",
+        why: "El posesivo depende del dueño.",
+      }),
+    );
+  }
   res.end(
     JSON.stringify({
       choices: [
@@ -55,9 +77,11 @@ let server = http.createServer(async (req, res) => {
                   ? { ok: true, comment: "Correcto" }
                   : q.translate
                     ? {
-                        cards: q.translate.map(({ id }) => ({
+                        cards: q.translate.map(({ id, q: task }) => ({
                           id,
-                          q: "Complete the greeting at school " + id,
+                          q: task.includes("posesivo")
+                            ? "Write the sentence in English using the correct possessive and the verb be."
+                            : "Complete the greeting at school " + id,
                           hint: "A greeting",
                           why: "Use a greeting.",
                         })),
@@ -764,6 +788,41 @@ async function run() {
   }
   await p.getByText("¡Desafío superado!").waitFor();
   await shot("won");
+  await click("Inicio");
+  await p.locator(".tile").first().click();
+  await click("Cambiar método");
+  await p.locator("dialog select").nth(2).selectOption("lang");
+  await p.getByLabel("Idioma de las indicaciones").selectOption("es");
+  await click("Generar ejercicios");
+  await click("Estudiar mazo");
+  const spanish = await question.innerText();
+  await p.locator("textarea").fill("My draft");
+  await lang.selectOption("en");
+  await p.getByText(/Write the sentence in English using/).waitFor();
+  assert.equal(await question.innerText(), spanish);
+  assert.equal(await p.locator("textarea").inputValue(), "My draft");
+  assert(!requests.at(-1).translate.some((t) => t.q.includes("Carlos")));
+  await lang.selectOption("es");
+  await click("Pausar");
+  await click("Desafío");
+  assert.equal(
+    await p.locator(".contender").first().getAttribute("aria-pressed"),
+    "true",
+  );
+  await click("Iniciar desafío");
+  await lang.selectOption("en");
+  await p.getByText(/Write the sentence in English using/).waitFor();
+  assert.equal(
+    await question.innerText(),
+    "La hermana de Carlos está en clase.",
+  );
+  assert(!(await p.locator("main").innerText()).includes("sister"));
+  await shot("spanish-context");
+  await size(390, 844);
+  await shot("spanish-context-mobile");
+  await p.locator("textarea").fill("His sister is in class.");
+  await click("Comprobar");
+  await p.getByText("¡Bien hecho!").waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS", requests.length, dir);
 }
