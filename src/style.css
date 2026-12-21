@@ -1534,3 +1534,195 @@ dialog:has(.editor) {
     flex-wrap: wrap;
   }
 }
+
+/* Desafío */
+.challenge-button svg,
+.lives .full {
+  color: #ef496b;
+  filter: drop-shadow(0 2px 2px #bf2b5030);
+  fill: currentColor;
+}
+.challenge-button.active,
+.challenge-button:hover {
+  background: var(--fill);
+  box-shadow:
+    inset 0 0 0 2px #ed517282,
+    var(--shade);
+}
+.lives {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.life-count {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+.lives svg {
+  height: 24px;
+  width: 24px;
+}
+.lives svg.spent {
+  color: var(--dim);
+  opacity: 0.42;
+  fill: none;
+}
+.rules {
+  max-width: 680px;
+  line-height: 1.55;
+}
+.rules b {
+  color: var(--ink);
+}
+.arena {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.contender {
+  border-radius: 24px;
+  gap: 13px;
+  text-align: left;
+  padding: 18px 17px;
+  justify-content: flex-start;
+  min-height: 102px;
+}
+.contender b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+}
+.contender small {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.tick {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--fill);
+}
+.tick svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+.contender:hover {
+  background: var(--hover);
+}
+.contender[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--blue),
+    var(--shade);
+  background: var(--fill);
+}
+.contender[aria-pressed="true"] .tick {
+  color: var(--bg);
+  background: var(--blue);
+  border-color: transparent;
+}
+.challenge-start {
+  position: sticky;
+  bottom: 15px;
+  padding: 15px 20px;
+  border-radius: 25px;
+  background: var(--fill);
+  z-index: 1;
+}
+.challenge-start small {
+  margin-top: 3px;
+}
+.challenge-end .tip {
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.challenge-end pre {
+  margin: 12px 0;
+  color: var(--blue);
+}
+.guidance {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.language {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.language > svg {
+  z-index: 1;
+  position: absolute;
+  left: 11px;
+  pointer-events: none;
+  width: 17px;
+  height: 17px;
+  color: var(--blue);
+}
+.language .dropdown select {
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 800;
+  width: 139px;
+  padding: 7px 28px 7px 35px;
+}
+.language .dropdown > svg {
+  width: 15px;
+  right: 10px;
+}
+@media (max-width: 1100px) and (min-width: 940px), (max-width: 735px) {
+  .arena {
+    grid-template-columns: 1fr;
+  }
+  .contender {
+    min-height: 84px;
+    padding: 13px;
+  }
+}
+@media (max-width: 560px) {
+  .challenge-start {
+    padding: 12px 15px;
+    gap: 7px;
+  }
+  .challenge-start .primary {
+    width: 100%;
+  }
+  .narrow .lives {
+    gap: 3px;
+  }
+  .narrow .lives svg {
+    width: 17px;
+    height: 17px;
+  }
+  .guidance {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lives .spent {
+    animation: heart-out 0.32s ease-out;
+  }
+  @keyframes heart-out {
+    from {
+      transform: scale(1.24);
+      color: #ef496b;
+      opacity: 1;
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}

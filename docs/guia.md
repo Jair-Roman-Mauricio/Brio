@@ -9,6 +9,18 @@
 5. Si la pregunta es confusa, usa **Aclarar consigna**. La pista ya forma parte de la tarjeta. Revelar la solución marca el tema para repaso. En **Modo ficha** puedes responder mentalmente y autoevaluarte.
 6. Los fallos de la última ronda se priorizan en la siguiente. Tras tres rondas completas, incluso si aciertas todo, se intenta generar una versión nueva. Una pausa no cuenta. Si falla la generación no hay una cuarta ronda de la versión agotada. Conecta el proveedor o reintenta la renovación. Puedes regenerar manualmente antes del límite.
 
+## Desafío
+
+Pulsa **Desafío** debajo de **Estudiar**. Selecciona uno o varios mazos y pulsa **Iniciar desafío**. Cada mazo conserva su método. Las cinco vidas se comparten durante todo el intento. Si fallas, pulsas **Revelar** o marcas **Me faltó algo**, pierdes una vida y esa pregunta regresa al final. Pedir una pista o voltear una ficha de memoria es gratis.
+
+Para ganar, acierta todos los ejercicios antes de agotar las vidas. Tras el quinto fallo, **Volver a empezar** restaura las cinco vidas y regresa al primer ejercicio de la misma selección. **Elegir mazos** permite cambiarla. Salir o cerrar la aplicación descarta el intento. El desafío es independiente de las sesiones normales y sus tres rondas. Los mazos que ya agotaron sus tres rondas requieren renovación.
+
+## Idioma de las indicaciones
+
+En **Inglés**, **Otros idiomas** e **Inglés en contexto**, el selector de español o inglés está junto a la consigna y también al configurar el mazo. Cambia las instrucciones, el enunciado, las pistas y la explicación. Mantiene las opciones, la respuesta esperada y lo que ya escribiste.
+
+Los cinco mazos incluidos tienen textos en ambos idiomas. Cuando una opción lleva la marca **IA**, la primera traducción de esa versión envía enunciados, pistas y explicaciones a tu proveedor. Puede tener costo. Brío guarda el resultado junto al mazo para volver a cambiar de idioma sin repetir la consulta.
+
 ## Importación
 
 - Documentos de hasta 25 MB cada uno. Se admiten PDF con texto (hasta 150 páginas), DOCX, PPTX, XLSX, TXT, Markdown, CSV, TSV, JSON, SRT y VTT. Se lee el texto de las diapositivas y los valores almacenados de las celdas. La extracción no reproduce formatos ni calcula fórmulas. En los PDF, las páginas sin texto se leen por OCR. DOC, ODT y RTF requieren macOS.

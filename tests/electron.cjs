@@ -36,7 +36,9 @@ let server = http.createServer(async (req, res) => {
       " el saludo del lugar " +
       n,
     answer: "Hello",
-    options: ["Hello", "No", "Thank you", "Goodbye"],
+    options:
+      q.metodo === "choice" ? ["Hello", "No", "Thank you", "Goodbye"] : [],
+    points: ["Saludar", "Presentarse", "Despedirse"],
     topic: n,
     hint: "Es un saludo",
     why: "Hello significa hola",
@@ -51,7 +53,16 @@ let server = http.createServer(async (req, res) => {
                 ? { explanation: "Explicación de prueba" }
                 : q.reply
                   ? { ok: true, comment: "Correcto" }
-                  : { cards },
+                  : q.translate
+                    ? {
+                        cards: q.translate.map(({ id }) => ({
+                          id,
+                          q: "Complete the greeting at school " + id,
+                          hint: "A greeting",
+                          why: "Use a greeting.",
+                        })),
+                      }
+                    : { cards },
             ),
           },
         },
@@ -338,6 +349,45 @@ async function run() {
     Promise.all([...document.images].map((img) => img.decode())),
   );
   await shot("decks");
+  await click("Desafío");
+  assert(await p.getByRole("button", { name: "Iniciar desafío" }).isDisabled());
+  await p.locator(".contender").first().click();
+  await p.locator(".contender").nth(1).click();
+  await p.mouse.move(1, 1);
+  await shot("challenge");
+  await size(390, 844);
+  await shot("challenge-mobile");
+  await click("Iniciar desafío");
+  const lang = p.getByLabel("Idioma de las indicaciones");
+  const question = p.locator("main h2").last();
+  const first = await question.innerText();
+  await lang.selectOption("en");
+  assert.match(await question.innerText(), /Fill in/);
+  await click("Pista");
+  await shot("challenge-quiz-mobile");
+  await lang.selectOption("es");
+  assert.equal(await question.innerText(), first);
+  await size(1340, 890);
+  await shot("challenge-quiz");
+  for (let n = 4; n >= 0; n--) {
+    await click("Revelar (−1 vida)");
+    assert.equal(await p.locator("main .lives .full").count(), n);
+    if (n) await click("Siguiente");
+  }
+  await p.getByText("Te quedaste sin vidas").waitFor();
+  await shot("lost");
+  await click("Volver a empezar");
+  assert.equal(await question.innerText(), first);
+  assert.equal(await p.locator("main .lives .full").count(), 5);
+  await click("Inicio");
+  await click("Seguir jugando");
+  assert.equal(await question.innerText(), first);
+  await click("Salir del desafío");
+  await click("Salir");
+  assert.equal(await p.locator(".contender[aria-pressed=true]").count(), 2);
+  console.log(
+    "PASS · cinco vidas compartidas, derrota, reinicio e idioma local",
+  );
   await click("Inicio");
   await p.locator("aside h2").filter({ hasText: "Mazos recientes" }).waitFor();
   for (const [w, h] of [
@@ -453,7 +503,12 @@ async function run() {
   await p.reload();
   await p.locator(".mini").first().waitFor();
   assert.match(await p.locator(".mini").first().innerText(), /Lo habitual/);
-  await click("Añadir");
+  assert.equal(
+    await p.locator("aside").getByText("Añadir", { exact: true }).count(),
+    0,
+  );
+  await click("Mis mazos");
+  await click("Añadir mazo");
   await p.getByRole("heading", { name: "Nuevo mazo" }).waitFor();
   await click("Cerrar");
   await click("Mis mazos");
@@ -674,6 +729,15 @@ async function run() {
   await p.locator("dialog select").nth(2).selectOption("blur");
   await click("Generar ejercicios");
   await click("Estudiar mazo");
+  await p.locator("textarea").fill("Borrador");
+  await lang.selectOption("en");
+  await p.getByText(/Complete the greeting/).waitFor();
+  assert.equal(await p.locator("textarea").inputValue(), "Borrador");
+  const totalRequests = requests.length;
+  await lang.selectOption("es");
+  await lang.selectOption("en");
+  assert.equal(requests.length, totalRequests);
+  await shot("language");
   await click("Aclarar consigna · IA");
   await p.getByText("Explicación de prueba").waitFor();
   await p.locator("textarea").fill("Primero y segundo");
@@ -690,6 +754,16 @@ async function run() {
     assert(!JSON.stringify(requests).includes("data:image"));
     await shot("saved");
   }
+  await click("Desafío");
+  await p.locator(".contender").first().click();
+  await click("Iniciar desafío");
+  for (let n = 0; n < 3; n++) {
+    await p.locator("textarea").fill("Hello");
+    await click("Comprobar");
+    await click(n === 2 ? "Ver resultados" : "Siguiente");
+  }
+  await p.getByText("¡Desafío superado!").waitFor();
+  await shot("won");
   assert.deepEqual(errors, []);
   console.log("PASS", requests.length, dir);
 }

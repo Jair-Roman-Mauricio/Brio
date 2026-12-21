@@ -32,7 +32,23 @@ async function check() {
   assert.equal(suggest("Inglés", "Recomendado por área"), "lang");
   assert.equal(suggest("Inglés", "Reconstruir un tema"), "blur");
   for (let method of Object.keys(methods)) {
-    const fake = { ask: async () => ({ cards: [card] }) };
+    const sample = {
+      ...card,
+      options: method === "choice" ? card.options : [],
+      ...{
+        code: { snippet: "print(2+1)" },
+        worked: { steps: "2+2 = ___" },
+        teach: { example: "Un ejemplo sencillo" },
+        case: { scenario: "El cliente saluda." },
+        lang: { situation: "Es lunes por la mañana." },
+        blur: { points: ["uno", "dos", "tres"] },
+      }[method],
+    };
+    if (method !== "choice")
+      assert.throws(() =>
+        validate({ cards: [card] }, { method, count: 1 }, []),
+      );
+    const fake = { ask: async () => ({ cards: [sample] }) };
     let d = await generate(
       { ...empty, method, source: "Tema del documento", count: 1 },
       fake,
@@ -50,7 +66,7 @@ async function check() {
     await assert.rejects(generate(d, fake));
     d = await generate(d, {
       ask: async () => ({
-        cards: [{ ...card, q: "¿Qué regla aplica a la forma plural?" }],
+        cards: [{ ...sample, q: "¿Qué regla aplica a la forma plural?" }],
       }),
     });
     assert.equal(d.version, 2);

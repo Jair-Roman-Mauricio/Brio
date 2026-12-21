@@ -32,6 +32,8 @@ flowchart LR
 | [desktop/media.cjs](../desktop/media.cjs) | Inspecciona las pistas, separa audio, transcribe, extrae fotogramas y coordina OCR. Elimina el directorio temporal al terminar. |
 | [src/import.js](../src/import.js) y [office.js](../src/office.js) | Leen documentos locales, resuelven archivos Office y rasterizan las páginas de PDF sin capa de texto. |
 | [src/engine.mjs](../src/engine.mjs) | Define métodos, recomendaciones, validación de preguntas, evaluación y calendario de repaso. |
+| [src/challenge.mjs](../src/challenge.mjs) | Gestiona la cola de ejercicios, las cinco vidas y el resultado en memoria. Los fallos vuelven al final y cada veredicto se contabiliza una sola vez. |
+| [src/instructions.mjs](../src/instructions.mjs) | Selecciona idioma por mazo y valida la traducción de indicaciones antes de guardarla. Las respuestas y opciones se conservan. |
 | [src/app.jsx](../src/app.jsx) y [componentes](../src/components) | Coordinan navegación, formularios, editor, descarga, tarjetas y sesiones. |
 | [scripts/pack.mjs](../scripts/pack.mjs) | Prepara los recursos y las dependencias de ejecución nativas para el sistema de compilación. |
 

@@ -19,10 +19,13 @@ Imagina que repasas inglés y ya sabes que la tercera opción es la correcta ant
 1. **Importa y revisa.** Arrastra documentos, imágenes, audio o video. Amplía el editor para corregir el texto antes de enviarlo.
 2. **Elige cómo estudiar.** Entre diez métodos, Brío recomienda algunos según el área y el objetivo. Puedes predecir la salida de un programa, reconstruir un tema de memoria con *blurting* o practicar inglés en contexto.
 3. **Recibe una explicación.** Cada ejercicio tiene consigna, pista y solución. Puedes pedir otra explicación, pausar la sesión y consultar tus próximos repasos.
+4. **Prueba Desafío.** Combina varios mazos y resuelve todas las preguntas con cinco vidas compartidas. Los fallos regresan al final. En idiomas puedes elegir las indicaciones en español o inglés.
 
 | Ruta de estudio | Sesión con pistas |
 | --- | --- |
 | [![Ruta por conceptos](docs/images/path.webp)](docs/images/path.webp) | [![Pregunta de inglés](docs/images/quiz.webp)](docs/images/quiz.webp) |
+| **Desafío con varios mazos** | **Cinco vidas compartidas** |
+| [![Elegir mazos](docs/images/challenge.webp)](docs/images/challenge.webp) | [![Ejercicio del desafío](docs/images/challenge-quiz.webp)](docs/images/challenge-quiz.webp) |
 | **Lectura de clases grabadas** | **Recursos del equipo** |
 | [![Transcripción y capturas](docs/images/multimedia.webp)](docs/images/multimedia.webp) | [![Descarga de Whisper](docs/images/downloads.webp)](docs/images/downloads.webp) |
 
@@ -48,7 +51,7 @@ En el primer inicio puedes **explorar sin clave** con cinco mazos de inglés. Pa
 | Leer PDF, DOCX, PPTX, XLSX y texto | En el equipo, con los lectores incluidos |
 | Reconocer imágenes y páginas escaneadas | Apple Vision cuando está disponible o Tesseract con español e inglés |
 | Transcribir audio y obtener fotogramas | FFmpeg, FFprobe y Whisper en el equipo |
-| Generar ejercicios, explicar y corregir con IA | En la API que elijas, con el texto necesario para la tarea |
+| Generar ejercicios, traducir indicaciones de mazos propios, explicar y corregir con IA | En la API que elijas, con el texto necesario para la tarea |
 | Guardar mazos, capturas e historial | En la carpeta de datos de la aplicación |
 
 **Descargas** detecta el sistema, la arquitectura y los recursos de Brío. Si faltan, permite obtener los datos de lectura o transcripción desde la app. Los documentos originales permanecen en el equipo. Revisa el [texto extraído en el editor](docs/images/editor.webp) antes de generar. La biblioteca local se guarda sin cifrar.
