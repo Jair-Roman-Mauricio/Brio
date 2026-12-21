@@ -1,0 +1,61 @@
+# Guía de Brío
+
+## Primera sesión
+
+1. Entra con tu proveedor y clave, o elige **Explorar sin clave** para empezar con las cinco fichas de inglés. No compartas tu clave por chat. Elige el modelo en el selector. **Actualizar lista** consulta al proveedor con tu clave, sin enviar tus apuntes. Muestra hasta cinco modelos de texto, ordenados por fecha descendente cuando el proveedor la incluye. Los modelos sin fecha conservan el orden del proveedor después de los que sí la tienen. La hora y el total de modelos encontrados aparecen debajo del selector. Si la selección anterior queda fuera de la lista, se conserva como identificador manual hasta que elijas otro. **Otro modelo** permite indicar un identificador propio. Si mantienes el proveedor y la misma dirección, puedes dejar el campo de clave vacío para conservar la actual. Desmarca **Recordar en este equipo** para usarla solo en la sesión. El modelo debe estar disponible en tu cuenta. La primera consulta comprueba la conexión.
+2. En **Inicio** arrastra uno o varios archivos o pulsa **Archivo**. También puedes pegar apuntes. Revisa el material editable antes de generar. **Guardar texto** descarga el contenido actual, incluso sin conectar un proveedor. La barra lateral muestra hasta cinco mazos recientes y **Mis mazos** abre la biblioteca completa.
+3. Elige área, objetivo, método y cantidad. Para un mazo existente usa **Cambiar método**. Cambiar de método o regenerar sustituye los ejercicios y descarta cualquier ronda incompleta. Conserva las rondas terminadas.
+4. **Ruta** muestra los temas. Una sesión iniciada se reanuda desde la primera pregunta pendiente. Las respuestas se registran al pulsar **Siguiente** o **Ver resultados**. **Materiales** permite leer el texto y las soluciones. **Progreso** conserva el historial.
+5. Si la pregunta es confusa, usa **Aclarar consigna**. La pista ya forma parte de la tarjeta. Revelar la solución marca el tema para repaso. En **Modo ficha** puedes responder mentalmente y autoevaluarte.
+6. Los fallos de la última ronda se priorizan en la siguiente. Tras tres rondas completas, incluso si aciertas todo, se intenta generar una versión nueva. Una pausa no cuenta. Si falla la generación no hay una cuarta ronda de la versión agotada. Conecta el proveedor o reintenta la renovación. Puedes regenerar manualmente antes del límite.
+
+## Importación
+
+- Documentos de hasta 25 MB cada uno. Se admiten PDF con texto (hasta 150 páginas), DOCX, PPTX, XLSX, TXT, Markdown, CSV, TSV, JSON, SRT y VTT. Se lee el texto de las diapositivas y los valores almacenados de las celdas. La extracción no reproduce formatos ni calcula fórmulas. En los PDF, las páginas sin texto se leen por OCR. DOC, ODT y RTF requieren macOS.
+- JPG, PNG, HEIC, TIFF, BMP y WebP. En macOS se usa Vision cuando está presente. Para los demás equipos, Descargas ofrece los datos de Tesseract en español e inglés. La compatibilidad con HEIC depende del lector. Comprueba el orden de las columnas.
+- MP3, M4A, WAV, FLAC, AAC, OGG, Opus, AIFF y CAF. Whisper multilingüe transcribe la voz en el idioma detectado. El resultado es solo texto.
+- MP4, MOV, M4V, WebM, MKV, AVI, 3GP y MPEG. FFmpeg separa la primera pista de audio para Whisper. Brío toma hasta 24 imágenes a intervalos distribuidos por el video y agrega el texto visible que reconoce. Las capturas tienen marca de tiempo y pueden descargarse en JPG o juntas en ZIP. Se pueden perder diapositivas breves y puede haber capturas repetidas. Sin audio se extraen solo las imágenes y el texto visible.
+- El audio y el video se procesan localmente y pueden durar hasta cuatro horas por archivo. Los tiempos dependen de la duración y del equipo. Al generar se admiten de 10 a 60 000 caracteres. Para un contenido más largo, guarda el texto íntegro y selecciona secciones para crear varios mazos.
+- Los archivos originales y las imágenes permanecen en tu equipo. Al crear el mazo se guarda el texto revisado en la biblioteca y las capturas en archivos locales asociados en la carpeta de datos de la aplicación. El audio temporal se elimina al terminar. **Materiales** vuelve a mostrar las capturas tras generar o renovar el mazo.
+
+## Métodos y criterios
+
+Las recomendaciones por profesión son puntos de partida. El objetivo de la sesión puede cambiar la selección. Las relaciones por área y los intervalos de 1, 3, 7, 14 y 30 días son decisiones de diseño, no una prescripción científica. El contador de tres rondas gestiona la variedad por separado del calendario de repasos.
+
+| Método | Cuándo elegirlo | Ejemplo |
+| --- | --- | --- |
+| Predicción de código | Programación, algoritmos | Predecir qué imprime un bucle y justificar los estados intermedios. No se ejecuta código generado. |
+| Ejemplo incompleto | Ingeniería, matemáticas, programación | Completar un paso de una solución parcialmente resuelta. |
+| Inglés en contexto | Inglés | Pedir permiso en una situación nueva usando can. |
+| Recuerdo activo | Idiomas, ciencias, humanidades | Escribir una respuesta breve antes de contrastarla. |
+| Fichas de memoria | Vocabulario, definiciones | Pensar la respuesta y comprobarla con el reverso. |
+| Blurting | Contenidos amplios de cualquier disciplina | Reconstruir un tema sin apuntes y comparar las ideas omitidas con una lista. |
+| Autoexplicación | Programación, diseño, ciencias | Explicar una regla con un ejemplo propio. |
+| Estudio de casos | Derecho, negocios, salud | Aplicar una regla del material a un caso ficticio. |
+| Práctica intercalada | Idiomas, cálculo, contabilidad | Distinguir qué regla requiere cada ejemplo. |
+| Opción múltiple | Diagnóstico rápido de conceptos | Distinguir alternativas plausibles y leer la justificación. |
+
+El repaso espaciado se aplica a todas las modalidades. Se calcula por mazo y se muestra al entrar en Progreso. Un error vuelve a poner el mazo en la cola de repaso. No hay notificaciones externas. La IA puede equivocarse, especialmente con código, casos y respuestas abiertas. Verifica el material original antes de confiar en la explicación.
+
+## Recursos locales
+
+1. Abre el icono de descarga junto a **Ajustes de IA** o entra desde el formulario de conexión. La ventana indica sistema y arquitectura.
+2. Los documentos con texto funcionan directamente. Si falta el OCR, descarga los datos en inglés y español (6,4 MB). Para las grabaciones se necesita Whisper multilingüe (190 MB). Si el recurso ya está integrado o verificado, aparece **Listo**.
+3. Puedes cancelar y volver a descargar. Al cerrar solo el panel, el proceso continúa. Los archivos incompletos se descartan. Si un documento falló por falta de recursos, vuelve a importarlo tras la descarga.
+4. El botón de las dos flechas amplía los campos de apuntes, material y respuestas. **Listo** o **Esc** devuelve el texto editado al formulario. Los cambios siguen en el borrador hasta guardar el mazo.
+
+## Datos y costos
+
+La biblioteca y las respuestas se escriben en `library.json` dentro del directorio `userData` de Electron. Es un archivo de texto sin cifrar. Las capturas del video se guardan por mazo. La clave se cifra con [safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage) si eliges recordarla. Si el sistema no ofrece almacenamiento seguro, desmarca esa opción y utiliza la sesión temporal. En **Ajustes de IA → Olvidar conexión** eliminas la copia local. Para revocar una clave tienes que hacerlo con el proveedor.
+
+El proveedor seleccionado recibe el texto de estudio, preguntas previas y temas fallados al generar o renovar. Cuando corresponde, recibe además la consigna, la respuesta de referencia y tu respuesta para evaluarla o explicarla. Las llamadas remotas pueden tener costo. La corrección de opciones y la autoevaluación funcionan en el equipo. Los ejemplos sin IA rotan entre tres variantes locales y se repiten al agotarse. Con IA se filtran coincidencias textuales y enunciados con alta superposición entre las últimas 100 preguntas, sin garantía de eliminar todas las paráfrasis.
+
+## Referencias de aprendizaje
+
+- [IES, organización del estudio, ejemplos, preguntas y práctica espaciada](https://ies.ed.gov/ncee/wwc/PracticeGuide/1)
+- [UC San Diego, práctica de recuperación](https://psychology.ucsd.edu/undergraduate-program/undergraduate-resources/academic-writing-resources/effective-studying/retrieval-practice.html)
+- [York St John University, recuerdo libre y blurting](https://www.yorksj.ac.uk/media/content-assets/study-skills/maths-and-statistics/core-skills/Exam-Revision-Memory-Recall-Factsheet.pdf)
+- [PRIMM, secuencia para enseñar programación](https://primmportal.com/). Brío adapta las etapas de predicción y análisis.
+- [EEF, ejemplos resueltos y retirada de ayudas](https://educationendowmentfoundation.org.uk/news/eef-blog-working-with-worked-examples-simple-techniques-to-enhance-their-effectiveness/)
+- [Estudios de vocabulario en una segunda lengua](https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/review-of-laboratory-studies-of-adult-second-language-vocabulary-training/18F0A5D1FFC829CE05931B2EEE83124A)
+- [Revisión de aprendizaje basado en casos en educación médica](https://pubmed.ncbi.nlm.nih.gov/33928603/)
