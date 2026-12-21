@@ -1,0 +1,83 @@
+import { office } from "./office";
+const media =
+  "mp4 mov m4v mkv avi webm mpg mpeg 3gp mp3 wav aac m4a flac opus ogg aif aiff caf".split(
+    " ",
+  );
+const native = "doc rtf odt jpg jpeg png heic tif tiff webp bmp".split(" ");
+const plain = "txt md markdown csv tsv vtt srt json".split(" ");
+export const accept = [
+  ...plain,
+  ...media,
+  ...native,
+  "pdf",
+  "docx",
+  "pptx",
+  "xlsx",
+]
+  .map((e) => "." + e)
+  .join(",");
+async function scanPage(page) {
+  const size = page.getViewport({ scale: 1 });
+  const scale = Math.min(2.5, 2300 / Math.max(size.width, size.height));
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  try {
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport })
+      .promise;
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.93),
+    );
+    if (!blob) throw Error("No se pudo leer la página escaneada.");
+    return (
+      await window.brio.scan(new Uint8Array(await blob.arrayBuffer()))
+    ).text.trim();
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
+}
+export async function readFile(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (media.includes(ext)) return window.brio.extract(file);
+  if (file.size > 25 * 1024 * 1024)
+    throw Error("El archivo supera 25 MB. Divide el documento.");
+  if (native.includes(ext)) return window.brio.extract(file);
+  let text;
+  if (/\.pdf$/i.test(file.name)) {
+    const pdf = await import("pdfjs-dist/build/pdf.mjs");
+    const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
+    pdf.GlobalWorkerOptions.workerSrc = worker.default;
+    const task = pdf.getDocument({
+      data: await file.arrayBuffer(),
+      isEvalSupported: false,
+      useSystemFonts: true,
+    });
+    try {
+      const doc = await task.promise,
+        pages = [];
+      if (doc.numPages > 150)
+        throw Error("Divide el PDF en secciones de hasta 150 páginas.");
+      for (let i = 1; i <= doc.numPages; i++) {
+        const page = await doc.getPage(i);
+        let bits = (await page.getTextContent()).items
+          .map((x) => x.str + (x.hasEOL ? "\n" : " "))
+          .join("")
+          .trim();
+        if (!bits) bits = await scanPage(page);
+        page.cleanup();
+        if (bits) pages.push("Página " + i + "\n" + bits);
+      }
+      text = pages.join("\n\n");
+    } finally {
+      await task.destroy();
+    }
+  } else if (plain.includes(ext)) text = await file.text();
+  else if (["docx", "pptx", "xlsx"].includes(ext)) text = await office(file);
+  else
+    throw Error(
+      "Formato no compatible. Elige un documento, imagen, audio o video.",
+    );
+  if (!text.trim()) throw Error("No se encontró texto legible en el archivo.");
+  return { text: text.trim() };
+}

@@ -1,0 +1,47 @@
+name: Desktop
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-fund --no-audit
+      - run: npm test
+      - name: Check native dependencies
+        run: node tests/native.cjs
+      - if: runner.os == 'macOS'
+        run: swiftc -O native/recognize.swift -o resources/recognize
+      - run: npm run pack
+      - name: Archive for Windows
+        if: runner.os == 'Windows'
+        run: Compress-Archive -Path release/Brio-* -DestinationPath Brio-Windows.zip
+      - name: Archive for macOS
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent release/Brio-*/Brio.app Brio-macOS.zip
+      - name: Archive for Linux
+        if: runner.os == 'Linux'
+        run: tar -czf Brio-Linux.tar.gz -C release .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Brio-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            Brio-*.zip
+            Brio-*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
