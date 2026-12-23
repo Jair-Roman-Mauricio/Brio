@@ -1,3 +1,4 @@
+import { repairDeckRoles } from "./perspective.mjs";
 import { empty, shuffle } from "./engine.mjs";
 import sheets from "./lessons.json" with { type: "json" };
 const titles = [
@@ -741,8 +742,8 @@ export function upgradeLibrary(db) {
   return {
     ...db,
     decks: db.decks.map((d) => {
+      if (d.ai) return repairDeckRoles(d);
       if (
-        d.ai ||
         d.session ||
         d.edition === edition ||
         d.method !== "choice" ||

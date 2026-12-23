@@ -1,12 +1,12 @@
 {
   "name": "brio",
-  "version": "1.5.1",
+  "version": "1.5.3",
   "description": "Aplicación de escritorio para crear mazos de estudio con tu propia API y procesar documentos localmente.",
   "main": "main.cjs",
   "scripts": {
     "build": "vite build --base=./",
     "start": "npm run build && electron .",
-    "test": "node tests/engine.cjs && node --test tests/resources.test.cjs tests/challenge.test.mjs tests/context.test.mjs tests/quality.test.mjs tests/adapters.test.cjs tests/voice.test.mjs tests/route.test.mjs tests/feedback.test.mjs",
+    "test": "node tests/engine.cjs && node --test tests/resources.test.cjs tests/challenge.test.mjs tests/context.test.mjs tests/quality.test.mjs tests/adapters.test.cjs tests/voice.test.mjs tests/route.test.mjs tests/feedback.test.mjs tests/perspective.test.mjs",
     "test:route": "npm run build && node tests/route-ui.cjs",
     "test:stress": "npm run build && node tests/stress.cjs",
     "pack": "npm run build && node scripts/pack.mjs",

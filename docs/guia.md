@@ -21,7 +21,7 @@ Cambiar el idioma de un análisis conserva tu intento, la respuesta de referenci
 
 Al crear un mazo, deja **Por temas · IA** en **Ejercicios** y pulsa **Analizar temas**. Si ya tienes un mazo corto, abre **Ruta → Organizar por temas**. El análisis envía el texto al proveedor y puede generar cargos. Puedes volver sin reemplazar el mazo.
 
-Revisa los objetivos de cada tramo y ajusta sus cantidades. Se proponen de 6 a 12 ejercicios por tema según los objetivos, hasta 12 temas por mazo. Puedes reducir un tramo a 3 ejercicios, o a 4 si incluye cuatro objetivos. Para estudiar sin tramos, elige una cantidad fija en el formulario inicial.
+Revisa los objetivos de cada tramo y ajusta sus cantidades. Brío calcula el total según la extensión del material y los objetivos de cada tema. Cuenta una sola vez las líneas repetidas. Propone de 3 a 6 ejercicios por tema y reserva al menos uno por objetivo. Por ejemplo, una ficha de una página con diez temas puede quedar en unos 35 ejercicios. Puedes ajustar cada tramo hasta 12 ejercicios. La renovación conserva las cantidades que elegiste. Para estudiar sin tramos, elige una cantidad fija en el formulario inicial.
 
 La vista previa indica cuántas consultas requiere la generación. Cada tanda incluye hasta seis ejercicios y admite un reintento para cubrir preguntas faltantes. Si se interrumpe la creación, vuelve a pulsar **Generar** sin cerrar ni modificar la vista previa para aprovechar lo ya validado. La renovación conserva el plan y vuelve a usar la API.
 

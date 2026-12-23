@@ -204,6 +204,57 @@ async function run() {
       await app.evaluate(() => globalThis.calls.filter((c) => c.reply).length),
       6,
     );
+    const beforeRepair = await app.evaluate(() => globalThis.calls.length);
+    // A legacy prompt incorrectly made the listener the speaker.
+    await p.evaluate(async () => {
+      const db = await window.brio.load();
+      const deck = db.decks[0];
+      deck.instructionLang = deck.originalLang = "en";
+      deck.cards = [
+        {
+          q: "A boy wants to ask whether his parents are from Canada. Write the complete yes/no question in English.",
+          topic: "yes/no questions with be",
+          answer: "Are your parents from Canada?",
+          hint: "Use your parents.",
+          why: "Put are before your parents.",
+          options: [],
+        },
+      ];
+      deck.session = {
+        entries: [],
+        order: [0],
+        pending: {
+          reply: "They are from Canada?",
+          review: { ok: false, comment: "Previous correction" },
+        },
+      };
+      await window.brio.save(db);
+    });
+    await p.reload();
+    await p.locator(".tile").first().click();
+    await click("Continuar");
+    const attemptField = p.getByRole("textbox", {
+      name: "Respuesta",
+      exact: true,
+    });
+    assert.equal(await attemptField.inputValue(), "They are from Canada?");
+    assert(await attemptField.isEditable());
+    assert.equal(await p.locator(".feedback").count(), 0);
+    await p.getByText(/Ask Ben directly/).waitFor();
+    await click("Pista");
+    assert.doesNotMatch(await p.locator("main").innerText(), /your parents/i);
+    await shot("roles-en");
+    await instruction.selectOption("es");
+    await p.getByText(/Pregúntale directamente/).waitFor();
+    await size(390, 844);
+    await shot("roles-es");
+    await attemptField.fill("Are your parents from Canada?");
+    await click("Comprobar");
+    await p.getByText("¡Bien hecho!").waitFor();
+    assert.equal(
+      await app.evaluate(() => globalThis.calls.length),
+      beforeRepair,
+    );
     assert.deepEqual(errors, []);
     console.log("PASS · corrección ES y EN, memoria, historial y cinco vidas");
   } finally {

@@ -51,6 +51,30 @@ async function run() {
         const data = JSON.parse(q.input);
         if (data.blocks) {
           const last = data.blocks.length;
+          if (globalThis.testTenTopics) {
+            const topics = [
+              "Pronombres y verbo be",
+              "Días de la semana",
+              "Números cardinales",
+              "Negación y preguntas",
+              "Origen y nacionalidad",
+              "Adjetivos posesivos",
+              "Vocabulario de aula",
+              "Deletreo y correo",
+              "Pronunciación y acento",
+              "Nombre y contraste It’s/Its",
+            ];
+            return {
+              sections: [4, 2, 4, 4, 3, 4, 2, 3, 3, 2].map((n, i) => ({
+                title: topics[i],
+                skills: Array.from(
+                  { length: n },
+                  (_, j) => "Objetivo " + (j + 1),
+                ),
+                blocks: data.blocks.map((b) => b.id),
+              })),
+            };
+          }
           return {
             sections: [
               {
@@ -80,6 +104,7 @@ async function run() {
             ],
           };
         }
+        if (globalThis.testTenTopics) globalThis.batchCalls++;
         if (!data.secuencia) throw Error("Consulta inesperada");
         return {
           cards: data.secuencia.map((skill) => ({
@@ -125,10 +150,16 @@ async function run() {
     assert.equal(await p.locator("dialog select").nth(3).inputValue(), "auto");
     await click("Analizar temas");
     await p.getByText("Tu ruta de estudio").waitFor();
+    assert.match(
+      await p.locator(".route-plan").innerText(),
+      /4 temas\s*·\s*16 ejercicios/,
+    );
     await shot("plan");
     await size(390, 844);
     await shot("plan-mobile");
-    await p.getByLabel("Ejercicios de Posesivos").selectOption("10");
+    // A manual increase still allows multiple batches per topic.
+    for (const [i, count] of [8, 8, 10, 10].entries())
+      await p.locator(".route-plan select").nth(i).selectOption(String(count));
     await click("Generar 36 ejercicios");
     await p.locator(".topic-route").waitFor();
     assert.equal(await p.locator(".topic-route .node").count(), 36);
@@ -177,6 +208,32 @@ async function run() {
     const deck = (await load()).decks[0];
     assert.equal(deck.count, 36);
     assert.equal(deck.cards[0].situation, "La pregunta 37 es fácil.");
+    if (process.env.BRIO_PDF) {
+      await app.evaluate(() => {
+        globalThis.testTenTopics = true;
+        globalThis.batchCalls = 0;
+      });
+      await size(1340, 890);
+      await click("Inicio");
+      await p.locator("input[type=file]").setInputFiles(process.env.BRIO_PDF);
+      await p.locator("dialog select").nth(2).selectOption("lang");
+      await click("Analizar temas");
+      await p.getByText("Tu ruta de estudio").waitFor();
+      const plan = p.locator(".route-plan");
+      const values = await plan
+        .locator("select")
+        .evaluateAll((nodes) => nodes.map((n) => Number(n.value)));
+      const total = values.reduce((n, x) => n + x, 0);
+      console.log("PDF · 10 temas", values, total);
+      assert(total >= 30 && total <= 40);
+      assert.match(await plan.innerText(), /10 consultas/);
+      assert.equal(values[1], 3);
+      await shot("ten-topics");
+      await click("Generar " + total + " ejercicios");
+      await p.locator(".topic-route").waitFor();
+      assert.equal(await p.locator(".topic-route .node").count(), total);
+      assert.equal(await app.evaluate(() => globalThis.batchCalls), 10);
+    }
     assert.deepEqual(errors, []);
     console.log(
       "PASS · ruta por temas, 36 ejercicios, progreso y regeneración",
