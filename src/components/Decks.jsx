@@ -1,5 +1,5 @@
 import React, { useRef, useLayoutEffect } from "react";
-import { ChevronRight } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { deckIcon } from "../icons";
 import { methods, areas } from "../engine.mjs";
 const A = Object.keys(areas);
@@ -100,43 +100,53 @@ export function RecentCard({ deck, selected, open }) {
   );
 }
 
-export function Card({ d, open }) {
+export function Card({ d, open, onDelete }) {
   const r = last(d)?.version === d.version ? last(d) : null,
     idx = d.seed ?? A.indexOf(d.area);
   return (
-    <button
-      title={d.title}
-      className={"tile tone" + (idx % 5)}
-      onClick={() => open(d)}
-    >
-      <div className="between">
-        <span className="deckArt">{img(deckIcon(d), 56)}</span>
-        <ChevronRight />
-      </div>
-      <strong>{d.title}</strong>
-      <small>
-        {d.cards.length} ejercicios · {methods[d.method][0]}
-      </small>
-      <div className="track">
-        <i
-          style={{
-            width:
-              (d.session
-                ? (100 * d.session.entries.length) / d.count
-                : percent(r)) + "%",
-          }}
-        />
-      </div>
-      <div className="between">
+    <div className="deck-card">
+      <button
+        title={d.title}
+        className={"tile tone" + (idx % 5)}
+        onClick={() => open(d)}
+      >
+        <div className="between">
+          <span className="deckArt">{img(deckIcon(d), 56)}</span>
+        </div>
+        <strong>{d.title}</strong>
         <small>
-          {d.session
-            ? "En curso"
-            : r
-              ? "Última ronda · " + percent(r) + "%"
-              : "Sin empezar"}
+          {d.cards.length} ejercicios · {methods[d.method][0]}
         </small>
-        <small>{d.round}/3 rondas</small>
-      </div>
-    </button>
+        <div className="track">
+          <i
+            style={{
+              width:
+                (d.session
+                  ? (100 * d.session.entries.length) / d.count
+                  : percent(r)) + "%",
+            }}
+          />
+        </div>
+        <div className="between">
+          <small>
+            {d.session
+              ? "En curso"
+              : r
+                ? "Última ronda · " + percent(r) + "%"
+                : "Sin empezar"}
+          </small>
+          <small>{d.round}/3 rondas</small>
+        </div>
+      </button>
+      <button
+        type="button"
+        className="circle remove-card"
+        aria-label={"Eliminar mazo «" + d.title + "»"}
+        title="Eliminar mazo"
+        onClick={() => onDelete(d)}
+      >
+        <Trash2 aria-hidden="true" />
+      </button>
+    </div>
   );
 }

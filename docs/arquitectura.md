@@ -29,8 +29,13 @@ flowchart LR
 | [desktop/providers.cjs](../desktop/providers.cjs) | Gestiona claves, catálogo y peticiones. Utiliza Messages para Anthropic y Chat Completions para los demás proveedores. |
 | [desktop/storage.cjs](../desktop/storage.cjs) | Guarda la biblioteca y las capturas en archivos separados. Escribe en un archivo temporal y después lo renombra. |
 | [desktop/resources.cjs](../desktop/resources.cjs) | Identifica plataforma y arquitectura, reconoce recursos integrados y verifica los archivos descargados. |
+| [src/components/Voice.jsx](../src/components/Voice.jsx) | Solicita solo audio, detiene la captura al salir y convierte Opus a PCM mono de 16 kHz en memoria. |
+| [desktop/voice.cjs](../desktop/voice.cjs) | Valida muestras, modelo e idioma. Mide silencios internos y ejecuta Whisper local con cancelación. |
+| [src/speech.mjs](../src/speech.mjs) | Extrae indicios lingüísticos del texto revisado. La rúbrica de Autoexplicación separa contenido y fluidez. |
 | [desktop/media.cjs](../desktop/media.cjs) | Inspecciona las pistas, separa audio, transcribe, extrae fotogramas y coordina OCR. Elimina el directorio temporal al terminar. |
 | [src/import.js](../src/import.js) y [office.js](../src/office.js) | Leen documentos locales, resuelven archivos Office y rasterizan las páginas de PDF sin capa de texto. |
+| [src/route.mjs](../src/route.mjs) | Segmenta el texto, verifica la cobertura de los bloques, distribuye los ejercicios por objetivo y organiza el orden de la sesión. |
+| [src/feedback.mjs](../src/feedback.mjs) | Valida los motivos y las correcciones. Traduce el análisis por separado y conserva el resultado original sin volver a evaluar. |
 | [src/engine.mjs](../src/engine.mjs) | Define métodos, recomendaciones, validación de preguntas, evaluación y calendario de repaso. |
 | [src/challenge.mjs](../src/challenge.mjs) | Gestiona la cola de ejercicios, las cinco vidas y el resultado en memoria. Los fallos vuelven al final y cada veredicto se contabiliza una sola vez. |
 | [src/instructions.mjs](../src/instructions.mjs) | Selecciona idioma por mazo y valida la traducción de indicaciones antes de guardarla. Las respuestas y opciones se conservan. |
@@ -51,6 +56,7 @@ El gestor busca los archivos en los recursos de la aplicación y en `userData/mo
 | --- | --- | --- |
 | Documentos | PDF.js y lectores Office | Se incluye en el paquete. DOC, ODT y RTF usan textutil en macOS. |
 | OCR | Apple Vision o Tesseract | Si está compilado el lector de Vision se utiliza en macOS. En otro caso se ofrecen los datos español e inglés de Tesseract. |
+| Autoexplicación oral | Micrófono, Web Audio y whisper.cpp | Small o Large v3 Turbo Q5 opcional de 574 MB. La app registra como máximo cinco minutos por toma. |
 | Audio y video | FFmpeg, FFprobe y whisper.cpp | El paquete incluye los motores. La primera descarga de Whisper Small cuantizado ocupa 190 MB. |
 | Generación y tutor | Proveedor con clave API | La aplicación carece de un modelo generativo integrado. |
 

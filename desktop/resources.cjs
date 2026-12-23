@@ -6,6 +6,9 @@ const { Transform } = require("node:stream");
 
 const ocrBase =
   "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/";
+const os = require("node:os");
+const voiceBase =
+  "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/";
 const manifest = {
   ocr: [
     {
@@ -26,7 +29,15 @@ const manifest = {
       file: "ggml-small-q5_1.bin",
       bytes: 190085487,
       sha: "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
-      base: "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/",
+      base: voiceBase,
+    },
+  ],
+  turbo: [
+    {
+      file: "ggml-large-v3-turbo-q5_0.bin",
+      bytes: 574041195,
+      sha: "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+      base: voiceBase,
     },
   ],
 };
@@ -75,10 +86,10 @@ function createResources({
     if (!folder)
       throw Error(
         "Abre Descargas y prepara " +
-          (id === "voice" ? "Audio y video" : "Lectura de imágenes") +
+          (id === "ocr" ? "Lectura de imágenes" : "el modelo de voz") +
           ".",
       );
-    return id === "voice" ? path.join(folder, manifest.voice[0].file) : folder;
+    return id === "ocr" ? folder : path.join(folder, manifest[id][0].file);
   }
   async function status() {
     const items = await Promise.all(
@@ -91,6 +102,8 @@ function createResources({
     return {
       os: platformName(platform),
       arch,
+      ramGiB: Math.round(os.totalmem() / 2 ** 30),
+      cores: os.availableParallelism(),
       vision,
       items,
       active: job?.progress || null,

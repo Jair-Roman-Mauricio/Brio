@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer, webUtils } = require("electron");
 contextBridge.exposeInMainWorld("brio", {
   ...Object.fromEntries(
     [
+      "transcribeVoice",
+      "cancelVoice",
       "resourceStatus",
       "resourceInstall",
       "resourceCancel",

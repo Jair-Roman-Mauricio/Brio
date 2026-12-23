@@ -66,6 +66,12 @@ try {
     name: "Brio",
     appBundleId: "local.brio.estudio",
     appVersion: p.version,
+    ...(process.platform === "darwin" && {
+      extendInfo: {
+        NSMicrophoneUsageDescription:
+          "Brío usa el micrófono para transcribir tu autoexplicación en este equipo cuando eliges grabar.",
+      },
+    }),
     platform: process.platform,
     arch: process.arch,
     electronVersion: JSON.parse(

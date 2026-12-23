@@ -111,7 +111,7 @@ export function ChallengePicker({ decks, ids, select, start, add }) {
   );
 }
 
-export function ChallengeEnd({ game, card, retry, back }) {
+export function ChallengeEnd({ game, card, retry, back, feedback }) {
   const lost = game.phase === "lost";
   return (
     <section className="glass panel result stack challenge-end">
@@ -127,8 +127,7 @@ export function ChallengeEnd({ game, card, retry, back }) {
       {lost && (
         <div className="tip">
           <b>{card.q}</b>
-          <pre>{card.answer}</pre>
-          {card.why}
+          {feedback}
         </div>
       )}
       <button className="primary" onClick={retry}>

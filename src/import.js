@@ -1,3 +1,5 @@
+import { getDocument, PDFWorker } from "pdfjs-dist/build/pdf.mjs";
+import PdfThread from "pdfjs-dist/build/pdf.worker.min.mjs?worker&inline";
 import { office } from "./office";
 const media =
   "mp4 mov m4v mkv avi webm mpg mpeg 3gp mp3 wav aac m4a flac opus ogg aif aiff caf".split(
@@ -46,15 +48,20 @@ export async function readFile(file) {
   let text;
   const warnings = [];
   if (/\.pdf$/i.test(file.name)) {
-    const pdf = await import("pdfjs-dist/build/pdf.mjs");
-    const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
-    pdf.GlobalWorkerOptions.workerSrc = worker.default;
-    const task = pdf.getDocument({
-      data: await file.arrayBuffer(),
-      isEvalSupported: false,
-      useSystemFonts: true,
-    });
+    // Keep the parser and its worker in the same build as the open window.
+    // Updating the app must not invalidate a lazy file:// URL on first use.
+    const data = await file.arrayBuffer();
+    const port = new PdfThread();
+    let worker, task;
     try {
+      worker = new PDFWorker({ port });
+      task = getDocument({
+        data,
+        worker,
+        disableWorkerRendering: true,
+        isEvalSupported: false,
+        useSystemFonts: true,
+      });
       const doc = await task.promise,
         pages = [];
       if (doc.numPages > 150)
@@ -80,8 +87,29 @@ export async function readFile(file) {
         }
       }
       text = pages.join("\n\n");
+    } catch (e) {
+      if (e.name === "PasswordException")
+        throw Error(
+          "Este PDF requiere una contraseña. Importa una copia desbloqueada.",
+        );
+      if (e.name === "InvalidPDFException" || (!data.byteLength && !task))
+        throw Error(
+          "No se pudo leer el PDF. Comprueba que esté completo y vuelve a intentarlo.",
+        );
+      if (
+        /dynamically imported module|worker failed|file:\/\//i.test(e.message)
+      )
+        throw Error(
+          "No se pudo iniciar el lector de PDF. Cierra Brío por completo y vuelve a abrirlo.",
+        );
+      throw e;
     } finally {
-      await task.destroy();
+      try {
+        await task?.destroy();
+      } finally {
+        worker?.destroy();
+        port.terminate();
+      }
     }
   } else if (plain.includes(ext)) text = await file.text();
   else if (["docx", "pptx", "xlsx"].includes(ext)) text = await office(file);

@@ -9,6 +9,42 @@
 5. Si la pregunta es confusa, usa **Aclarar consigna**. La pista ya forma parte de la tarjeta. Revelar la solución marca el tema para repaso. En **Modo ficha** puedes responder mentalmente y autoevaluarte.
 6. Los fallos de la última ronda se priorizan en la siguiente. Tras tres rondas completas, incluso si aciertas todo, se intenta generar una versión nueva. Pausar o cerrar conserva el borrador y el resultado de la ficha actual. Al reanudar, una solución revelada sigue marcada como fallo. Las pausas no cuentan como rondas. Si falla la generación no hay una cuarta ronda de la versión agotada. Conecta el proveedor o reintenta la renovación. Puedes regenerar manualmente antes del límite.
 
+## Entender una corrección
+
+La explicación sigue el idioma de las indicaciones. En la corrección puedes elegir **Español** o **English** sin cambiar el enunciado. Brío recuerda esa elección para el mazo. Si cambias el idioma de las indicaciones, los dos vuelven a coincidir.
+
+Al comprobar una respuesta abierta, Brío pide a tu proveedor que identifique los errores independientes, explique por qué importan y proponga una corrección para cada uno. Si la pregunta se corrige localmente o solo llega un comentario breve, puedes pedir **Analizar mis errores · IA**. Las opciones con la marca **IA** consultan al proveedor y pueden generar cargos.
+
+Cambiar el idioma de un análisis conserva tu intento, la respuesta de referencia, la nota y las vidas. Durante esa revisión puedes volver al idioma anterior sin gastar otra consulta. Al avanzar, el historial de la ronda guarda el análisis en el idioma que dejaste seleccionado.
+
+## Ruta por temas
+
+Al crear un mazo, deja **Por temas · IA** en **Ejercicios** y pulsa **Analizar temas**. Si ya tienes un mazo corto, abre **Ruta → Organizar por temas**. El análisis envía el texto al proveedor y puede generar cargos. Puedes volver sin reemplazar el mazo.
+
+Revisa los objetivos de cada tramo y ajusta sus cantidades. Se proponen de 6 a 12 ejercicios por tema según los objetivos, hasta 12 temas por mazo. Puedes reducir un tramo a 3 ejercicios, o a 4 si incluye cuatro objetivos. Para estudiar sin tramos, elige una cantidad fija en el formulario inicial.
+
+La vista previa indica cuántas consultas requiere la generación. Cada tanda incluye hasta seis ejercicios y admite un reintento para cubrir preguntas faltantes. Si se interrumpe la creación, vuelve a pulsar **Generar** sin cerrar ni modificar la vista previa para aprovechar lo ya validado. La renovación conserva el plan y vuelve a usar la API.
+
+En **Ruta**, despliega cada tema para ver sus ejercicios. La primera ronda avanza en orden. Si pausas con una respuesta en curso, termínala antes de cambiar de tramo. En la práctica intercalada se alternan los conceptos entre temas. Una ronda abarca todo el mazo.
+
+## Eliminar un mazo
+
+En **Inicio** o **Mis mazos**, pulsa la papelera de la tarjeta. También puedes abrir el mazo y elegir **Eliminar mazo** junto a las pestañas. Comprueba el nombre antes de confirmar. Se borran los ejercicios, los apuntes guardados en Brío, las capturas del mazo y su historial. Tus archivos originales se conservan. Para salir sin cambios, pulsa **Cancelar** o Esc.
+
+## Autoexplicación oral
+
+Escribir sigue siendo la opción predeterminada. En un ejercicio de **Autoexplicación**, pulsa **Responder con voz** encima del editor. Funciona también en Desafío. Si faltan modelos, se abre **Descargas de voz** antes de solicitar el micrófono. **Seguir escribiendo** conserva tu borrador.
+
+- **Whisper Small** ocupa unos 190 MB y sirve también para importar audios y videos. Puede estar incluido en el paquete.
+- **Whisper Large v3 Turbo** ocupa unos 574 MB. Es una alternativa para explicaciones orales y consume más memoria. Para usar el micrófono basta con uno de los dos. Si instalaste ambos, puedes elegir en cada grabación.
+- La recomendación de escribir aparece con menos de 8 GB de RAM o menos de 4 procesadores lógicos disponibles. Es una orientación, no un requisito. También influyen la carga del equipo y la duración del audio.
+
+Elige el idioma al hablar y pulsa **Empezar a grabar**. Concede permiso al sistema si lo solicita. La consigna permanece visible. Pulsa **Detener y transcribir** o espera al límite de cinco minutos. Si denegaste el permiso, puedes habilitarlo después en los ajustes de privacidad del sistema.
+
+Reproduce la grabación, revisa el texto y corrige posibles errores. Puedes volver a grabar o añadir la transcripción al borrador. Brío señala posibles muletillas y pausas internas de al menos 1,5 segundos. Los tiempos son aproximados. Una pausa puede ser intencional y el reconocimiento puede omitir repeticiones. Al cerrar se descarta el audio. El texto aceptado y los datos de pausas quedan en el borrador local durante la sesión.
+
+Al pulsar **Comprobar**, tu proveedor recibe el ejercicio, la referencia, la respuesta y las señales de fluidez de la última grabación aceptada. El audio permanece en tu equipo. En **Cómo lo explicaste** verás sugerencias de claridad y organización si tu proveedor las devuelve. Las muletillas y pausas no se penalizan. **Usar solo texto** elimina las señales de voz de la respuesta y mantiene lo escrito. Sin clave, en el estudio normal puedes comparar tu explicación con la referencia.
+
 ## Desafío
 
 Pulsa **Desafío** debajo de **Estudiar**. Selecciona uno o varios mazos y pulsa **Iniciar desafío**. Cada mazo conserva su método. Las cinco vidas se comparten durante todo el intento. Si fallas, pulsas **Revelar** o marcas **Me faltó algo**, pierdes una vida y esa pregunta regresa al final. Pedir una pista o voltear una ficha de memoria es gratis.
@@ -17,7 +53,7 @@ Para ganar, acierta todos los ejercicios antes de agotar las vidas. Tras el quin
 
 ## Idioma de las indicaciones
 
-En **Inglés**, **Otros idiomas** e **Inglés en contexto**, el selector de español o inglés está junto a la consigna y también al configurar el mazo. Cambia las instrucciones, las pistas y la explicación. En **Inglés en contexto**, la situación que debes expresar permanece en español aunque elijas instrucciones en inglés. Si un mazo antiguo solo tiene el texto en inglés, pulsa **Preparar en español · IA** para recuperar las situaciones con tu proveedor. Mantiene las opciones, la respuesta esperada y lo que ya escribiste.
+En **Inglés**, **Otros idiomas** e **Inglés en contexto**, el selector de español o inglés está junto a la consigna y también al configurar el mazo. Cambia las instrucciones, las pistas y la explicación. En **Inglés en contexto**, el contexto y la pauta siguen el idioma elegido. Solo la frase que debes expresar se mantiene en español. Por ejemplo, con **English** verás *You are talking about Carlos. “Su hermana está en clase.”* Si un mazo antiguo solo tiene el texto en inglés, pulsa **Preparar en español · IA** para recuperar las situaciones con tu proveedor. Mantiene las opciones, la respuesta esperada y lo que ya escribiste.
 
 Los cinco mazos incluidos tienen textos en ambos idiomas. Sin conexión, cada mazo alterna entre tres series de seis ejercicios. Primero se completan frases, después se corrigen errores y por último se eligen oraciones completas. Las opciones se vuelven a mezclar al iniciar cada ronda. Cuando una opción lleva la marca **IA**, la primera traducción de esa versión envía enunciados, pistas y explicaciones a tu proveedor. Puede tener costo. Brío guarda el resultado junto al mazo para volver a cambiar de idioma sin repetir la consulta.
 

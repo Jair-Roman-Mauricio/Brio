@@ -628,8 +628,58 @@ header .chip {
 .tile .between:first-child {
   margin-bottom: 4px;
 }
-.tile .between:first-child svg {
+.deck-card {
+  display: grid;
+  position: relative;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.remove-card {
+  position: absolute;
+  right: 12px;
+  top: 13px;
   color: var(--dim);
+}
+.remove-card svg,
+.delete-deck svg {
+  width: 18px;
+  height: 18px;
+}
+.remove-card:is(:hover, :focus-visible),
+.delete-deck:is(:hover, :focus-visible) {
+  color: var(--bad);
+  background: var(--fill);
+}
+.delete-deck {
+  padding: 0 12px;
+  border-radius: 20px;
+}
+.confirm-delete strong {
+  color: var(--ink);
+}
+.confirm-delete .row {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.confirm-delete button.destructive {
+  background: #ae213d;
+  color: white;
+}
+.error > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .tabs .delete-deck {
+    width: 38px;
+    padding: 0;
+  }
+  .delete-deck span {
+    display: none;
+  }
+  .confirm-delete .row button {
+    flex: 1 0 auto;
+  }
 }
 .track {
   height: 6px;
@@ -1053,8 +1103,15 @@ details pre,
   .tile .between:first-child {
     grid-row: 1/5;
   }
-  .tile .between:first-child svg {
-    display: none;
+  .deck-card .tile strong {
+    padding-right: 40px;
+  }
+  .deck-card .tile > small {
+    padding-right: 28px;
+  }
+  .remove-card {
+    top: 5px;
+    right: 5px;
   }
   .tile > small {
     padding-bottom: 5px;
@@ -1221,13 +1278,14 @@ main.home {
     gap: 9px;
   }
   .home .tile {
-    padding-block: 10px;
-    row-gap: 4px;
+    padding-block: 8px;
+    row-gap: 3px;
   }
   .home .composer textarea {
     display: block;
     height: 68px;
-    padding-block: 8px;
+    line-height: 1.22;
+    padding-block: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1748,4 +1806,265 @@ dialog:has(.editor) {
       transform: scale(1);
     }
   }
+}
+
+/* Oral explanations share the same glass controls as written answers. */
+.voiceTools {
+  gap: 8px;
+  margin-bottom: -5px;
+}
+.voiceTools strong {
+  font-size: 15px;
+  color: var(--dim);
+}
+.speak svg {
+  width: 17px;
+  color: var(--blue);
+}
+.performance p {
+  font-size: 14px;
+  margin-top: 5px;
+}
+.voiceBox audio {
+  width: 100%;
+  min-width: 0;
+}
+.voiceBox textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+.voiceBox .between {
+  gap: 6px;
+}
+.voiceBox .between small {
+  font-size: 13px;
+}
+.voiceBox .link svg {
+  width: 17px;
+}
+.spokenQuestion {
+  max-height: 26dvh;
+  overflow: auto;
+}
+.recordTime {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--fill);
+  border-radius: 20px;
+  padding: 26px 0;
+  font-variant-numeric: tabular-nums;
+}
+.recordTime strong {
+  font-size: 36px;
+  letter-spacing: -0.025em;
+}
+.recordTime svg {
+  color: var(--bad);
+  width: 27px;
+  height: 27px;
+}
+.recordTime span {
+  color: var(--dim);
+}
+.voiceStats,
+.delivery {
+  padding: 13px 15px;
+  background: var(--fill);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.voiceStats b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.voiceStats svg {
+  color: var(--blue);
+}
+.voiceStats small,
+.delivery {
+  margin-top: 9px;
+}
+.delivery p {
+  color: var(--ink);
+}
+.voiceStats .link {
+  font-size: 14px;
+  min-height: 34px;
+}
+.voiceStats .row {
+  gap: 6px 14px;
+}
+.voiceBox label,
+.voiceBox .dropdown,
+.downloads .resource > div {
+  min-width: 0;
+}
+@media (max-width: 500px) {
+  .voiceTools .chip {
+    min-height: 42px;
+  }
+  .voiceBox h2,
+  .downloads h2 {
+    font-size: 23px;
+    padding-right: 30px;
+  }
+  .voiceBox select {
+    font-size: 15px;
+  }
+  .downloads .resource .between {
+    flex-wrap: wrap;
+  }
+  .downloads .resource .chip {
+    padding: 0 9px;
+  }
+}
+
+.route-plan ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.route-plan li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px;
+  gap: 12px;
+  align-items: center;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.route-plan li small {
+  margin-top: 5px;
+}
+.route-plan select {
+  padding-inline: 11px 33px;
+  font-weight: 850;
+}
+.organize {
+  align-self: flex-start;
+}
+.topic-route {
+  display: grid;
+  gap: 12px;
+}
+.topic-route details {
+  min-width: 0;
+  padding: 0;
+}
+.topic-route summary {
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto 20px;
+  align-items: center;
+  gap: 16px;
+  border-radius: 19px;
+  list-style: none;
+  font-size: 18px;
+}
+.topic-number {
+  font-variant-numeric: tabular-nums;
+  font-size: 21px;
+  color: var(--blue);
+}
+.topic-route summary svg {
+  width: 20px;
+}
+.topic-route details[open] summary svg {
+  transform: rotate(180deg);
+}
+.topic-name .track {
+  display: block;
+  margin-top: 7px;
+  height: 5px;
+}
+.topic-route .path {
+  padding-bottom: 18px;
+}
+.topic-progress {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .topic-route summary {
+    grid-template-columns: 24px minmax(0, 1fr) auto 20px;
+    padding: 14px;
+    gap: 9px;
+    font-size: 16px;
+  }
+  .topic-number {
+    font-size: 16px;
+  }
+  .topic-route summary small span {
+    display: none;
+  }
+  .topic-route .path {
+    padding-inline: 10% 12%;
+  }
+}
+
+.feedback {
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  padding: 16px 18px;
+}
+.review-head {
+  gap: 8px;
+}
+.review-head > b {
+  font-size: 18px;
+}
+.feedback p,
+.analysis-list p {
+  color: var(--ink);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.review-answer {
+  margin-top: 14px;
+}
+.review-answer small {
+  color: var(--dim);
+  font-weight: 800;
+}
+.review-answer pre {
+  font: inherit;
+  font-weight: 850;
+  color: var(--ink);
+  margin: 3px 0;
+}
+.solution pre {
+  color: var(--good);
+}
+.analysis-list {
+  margin: 14px 0 0;
+  padding-inline-start: 22px;
+  color: var(--ink);
+}
+.analysis-list li {
+  padding: 0 0 11px 3px;
+}
+.analysis-list li::marker {
+  font-weight: 900;
+  color: var(--blue);
+}
+.analysis-list p {
+  margin: 4px 0;
+}
+.analysis-list .remedy b {
+  color: var(--blue);
+  display: block;
+  margin-top: 6px;
+}
+.analysis-list + .solution {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 0;
+}
+.challenge-end .feedback {
+  margin-top: 12px;
 }

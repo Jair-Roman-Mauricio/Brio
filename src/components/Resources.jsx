@@ -13,7 +13,7 @@ const api = window.brio;
 const mb = (n) =>
   (n / 1e6).toLocaleString("es", { maximumFractionDigits: 1 }) + " MB";
 
-export function Resources({ close }) {
+export function Resources({ close, speech = false, onReady }) {
   const [status, setStatus] = useState(null),
     [job, setJob] = useState(null),
     [error, setError] = useState("");
@@ -44,89 +44,133 @@ export function Resources({ close }) {
       await inspect();
     }
   }
+  const ready = status?.items.some((i) => i.id !== "ocr" && i.ready);
+  const limited = status && (status.ramGiB < 8 || status.cores < 4);
   return (
     <Modal close={close}>
       <section className="downloads stack">
-        <h2>Descargas</h2>
+        <h2>{speech ? "Descargas de voz" : "Descargas"}</h2>
         <p className="device">
           <Monitor />
-          {status ? status.os + " · " + status.arch : "Comprobando tu equipo…"}
+          {status
+            ? status.os +
+              " · " +
+              status.arch +
+              " · " +
+              status.ramGiB +
+              " GB de RAM"
+            : "Comprobando tu equipo…"}
         </p>
-        <p>
-          Estos recursos procesan archivos en tu equipo. Para crear ejercicios
-          con IA se usa tu proveedor y tu clave.
-        </p>
+        {speech && (
+          <p>
+            {ready
+              ? "Ya puedes usar la voz."
+              : "Elige un modelo para transcribir tu explicación."}
+          </p>
+        )}
+        <div className="tip performance">
+          <strong>
+            {limited ? "Te recomendamos escribir" : "Antes de descargar"}
+          </strong>
+          <p>
+            La voz exige más memoria y procesador. Si tu equipo es lento, puedes
+            seguir escribiendo sin descargar nada.
+          </p>
+        </div>
+        {speech && (
+          <div className="row wrap">
+            <button className={ready ? "link" : "primary"} onClick={close}>
+              Seguir escribiendo
+            </button>
+            {ready && (
+              <button className="primary" onClick={onReady}>
+                Volver al micrófono
+              </button>
+            )}
+          </div>
+        )}
         {status && (
           <div className="resourceRows">
-            <ResourceRow
-              icon={<FileText />}
-              name="Documentos"
-              detail="PDF con texto, Word, Excel y PowerPoint"
-              ready
-            />
-            {status.items.map((item) => {
-              const voice = item.id === "voice",
-                busy = job?.id === item.id;
-              const name = voice ? "Audio y video" : "Lectura de imágenes";
-              const detail = voice
-                ? "Whisper · Transcripción multilingüe"
-                : status.vision
-                  ? "Apple Vision · Incluido en macOS"
-                  : "Tesseract · Español e inglés";
-              return (
-                <ResourceRow
-                  key={item.id}
-                  icon={voice ? <AudioLines /> : <ScanText />}
-                  name={name}
-                  detail={detail}
-                  ready={item.ready}
-                >
-                  {!item.ready &&
-                    (busy ? (
-                      <div className="resourceProgress">
-                        <progress
-                          max={job.total}
-                          value={job.loaded}
-                          aria-label={"Descargando " + name}
-                        />
-                        <div className="between">
-                          <small>
-                            {job.loaded === job.total
-                              ? "Verificando…"
-                              : mb(job.loaded) + " de " + mb(job.total)}
-                          </small>
-                          <button
-                            type="button"
-                            className="link"
-                            onClick={() => api.resourceCancel()}
-                          >
-                            Cancelar
-                          </button>
+            {!speech && (
+              <ResourceRow
+                icon={<FileText />}
+                name="Documentos"
+                detail="PDF con texto, Word, Excel y PowerPoint"
+                ready
+              />
+            )}
+            {status.items
+              .filter((item) => !speech || item.id !== "ocr")
+              .map((item) => {
+                const voice = item.id !== "ocr",
+                  busy = job?.id === item.id;
+                const name =
+                  item.id === "turbo"
+                    ? "Voz · Alta precisión"
+                    : voice
+                      ? speech
+                        ? "Voz · Ligero"
+                        : "Audio y video"
+                      : "Lectura de imágenes";
+                const detail = voice
+                  ? item.id === "turbo"
+                    ? "Whisper Large v3 Turbo · Para autoexplicaciones. Consume más recursos."
+                    : "Whisper Small · Para el micrófono, audios y videos. Menor consumo."
+                  : status.vision
+                    ? "Apple Vision · Incluido en macOS"
+                    : "Tesseract · Español e inglés";
+                return (
+                  <ResourceRow
+                    key={item.id}
+                    icon={voice ? <AudioLines /> : <ScanText />}
+                    name={name}
+                    detail={detail}
+                    ready={item.ready}
+                  >
+                    {!item.ready &&
+                      (busy ? (
+                        <div className="resourceProgress">
+                          <progress
+                            max={job.total}
+                            value={job.loaded}
+                            aria-label={"Descargando " + name}
+                          />
+                          <div className="between">
+                            <small>
+                              {job.loaded === job.total
+                                ? "Verificando…"
+                                : mb(job.loaded) + " de " + mb(job.total)}
+                            </small>
+                            <button
+                              type="button"
+                              className="link"
+                              onClick={() => api.resourceCancel()}
+                            >
+                              Cancelar
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="chip glass"
-                        disabled={!!job}
-                        onClick={() => install(item)}
-                      >
-                        <Download />
-                        Descargar · {mb(item.bytes)}
-                      </button>
-                    ))}
-                </ResourceRow>
-              );
-            })}
+                      ) : (
+                        <button
+                          type="button"
+                          className="chip glass"
+                          disabled={!!job}
+                          onClick={() => install(item)}
+                        >
+                          <Download />
+                          Descargar · {mb(item.bytes)}
+                        </button>
+                      ))}
+                  </ResourceRow>
+                );
+              })}
           </div>
         )}
         {error && <small role="alert">{error}</small>}
         <small role="status">
           {job
             ? "Puedes cerrar esta ventana. La descarga continuará mientras Brío esté abierto."
-            : status?.items.every((i) => i.ready)
-              ? "Todo listo para importar."
-              : "Solo necesitas descargar los recursos de los formatos que uses."}
+            : "La transcripción se hace en tu equipo. Para evaluar con IA se usa tu clave de API."}
         </small>
       </section>
     </Modal>

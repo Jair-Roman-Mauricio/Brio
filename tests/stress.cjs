@@ -361,13 +361,65 @@ async function run() {
     await click("Cerrar");
     test("cancelar eliminación", (await load()).decks.length === 5);
     await click("Eliminar mazo");
-    await click("Eliminar definitivamente");
+    const confirm = () => p.locator("dialog .destructive").click();
+    await confirm();
     await p.waitForFunction(
       () => document.querySelectorAll(".tile").length === 4,
     );
     await p.reload();
     await p.locator(".tile").first().waitFor();
     test("borrado persistente", (await load()).decks.length === 4);
+    await size(1340, 890);
+    const original = (await load()).decks;
+    await p.locator(".remove-card").nth(1).click();
+    test(
+      "confirmación identifica el mazo de Inicio",
+      (await p.locator("dialog strong").innerText()).includes(
+        original[1].title,
+      ),
+    );
+    await click("Cancelar");
+    assert.deepEqual((await load()).decks, original);
+    await click("Mis mazos");
+    await view("delete-library");
+    await p.locator("input[type=search]").fill(original[2].title);
+    await p.locator(".remove-card").click();
+    await view("delete-dialog");
+    await p.keyboard.press("Escape");
+    assert.deepEqual((await load()).decks, original);
+    await size(390, 844);
+    await view("delete-mobile");
+    await p.locator(".remove-card").click();
+    await view("delete-dialog-mobile");
+    await confirm();
+    await p.locator("dialog").waitFor({ state: "detached" });
+    test(
+      "borrado filtrado",
+      !(await load()).decks.some((x) => x.id === original[2].id),
+    );
+    assert.equal(
+      await p.locator("input[type=search]").inputValue(),
+      original[2].title,
+    );
+    await p.locator("input[type=search]").fill("");
+    await p.locator(".tile").first().click();
+    await view("delete-route-mobile");
+    await click("Eliminar mazo");
+    await confirm();
+    await p.locator(".tile").first().waitFor();
+    for (let n = 2; n > 0; n--) {
+      assert.equal(await p.locator(".tile").count(), n);
+      await p.locator(".remove-card").first().click();
+      await confirm();
+      await p.locator("dialog").waitFor({ state: "detached" });
+    }
+    await size(1340, 890);
+    await p.reload();
+    await p.locator("main.home").waitFor();
+    test(
+      "último mazo no reaparece",
+      !(await load()).decks.length && (await btn("Estudiar").isDisabled()),
+    );
     test("consola", !errors.length, errors);
   } finally {
     fs.writeFileSync(dir + "/report.json", JSON.stringify(results, null, 2));

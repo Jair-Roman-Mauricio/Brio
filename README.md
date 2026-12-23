@@ -54,6 +54,8 @@ En el primer inicio puedes **explorar sin clave** con cinco mazos de inglés. Pa
 | Generar ejercicios, traducir indicaciones de mazos propios, explicar y corregir con IA | En la API que elijas, con el texto necesario para la tarea |
 | Guardar mazos, capturas e historial | En la carpeta de datos de la aplicación |
 
+**[Autoexplicación oral](docs/guia.md#autoexplicación-oral)** permite responder por escrito o con el micrófono. Revisa la transcripción local, las posibles muletillas y las pausas antes de pedir a tu IA que evalúe el contenido y la claridad. Puedes seguir escribiendo sin descargar modelos.
+
 **Descargas** detecta el sistema, la arquitectura y los recursos de Brío. Si faltan, permite obtener los datos de lectura o transcripción desde la app. Los documentos originales permanecen en el equipo. Revisa el [texto extraído en el editor](docs/images/editor.webp) antes de generar. La biblioteca local se guarda sin cifrar.
 
 ## Desarrollo

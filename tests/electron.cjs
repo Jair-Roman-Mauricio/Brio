@@ -45,7 +45,7 @@ let server = http.createServer(async (req, res) => {
   }));
   if (q.metodo === "lang") {
     const situations = [
-      "La hermana de Carlos está en clase.",
+      "La hermana de él está en clase.",
       "El perro de Ana está en casa.",
       "Los hijos de Juan están en el parque.",
     ];
@@ -58,6 +58,7 @@ let server = http.createServer(async (req, res) => {
     cards.forEach((card, i) =>
       Object.assign(card, {
         situation: situations[i],
+        context: ["Hablas de Carlos.", "Hablas de Ana.", "Hablas de Juan."][i],
         answer: solutions[i],
         q: "Escribe la oración en inglés usando el posesivo correcto y el verbo be.",
         hint: "Piensa en el dueño.",
@@ -74,10 +75,22 @@ let server = http.createServer(async (req, res) => {
               q.pregunta
                 ? { explanation: "Explicación de prueba" }
                 : q.reply
-                  ? { ok: true, comment: "Correcto" }
+                  ? {
+                      ok: true,
+                      comment:
+                        q.feedbackLanguage === "English"
+                          ? "Correct"
+                          : "Correcto",
+                    }
                   : q.translate
                     ? {
-                        cards: q.translate.map(({ id, q: task }) => ({
+                        cards: q.translate.map(({ id, q: task, context }) => ({
+                          ...(context && {
+                            context: context.replace(
+                              "Hablas de",
+                              "You are talking about",
+                            ),
+                          }),
                           id,
                           q: task.includes("posesivo")
                             ? "Write the sentence in English using the correct possessive and the verb be."
@@ -789,11 +802,11 @@ async function run() {
   assert.equal(await p.locator("textarea").inputValue(), "Primero y segundo");
   fail = false;
   await click("Comprobar");
-  await p.getByText("¡Bien hecho!").waitFor();
+  await p.getByText("Well done!").waitFor();
   await p.reload();
   await p.locator(".tile").first().click();
   await click("Continuar");
-  await p.getByText("¡Bien hecho!").waitFor();
+  await p.getByText("Well done!").waitFor();
   assert.equal(await p.locator("textarea").inputValue(), "Primero y segundo");
   await click("Pausar");
   if (process.env.BRIO_FIXTURES) {
@@ -824,10 +837,21 @@ async function run() {
   await p.locator("textarea").fill("My draft");
   await lang.selectOption("en");
   await p.getByText(/Write the sentence in English using/).waitFor();
-  assert.equal(await question.innerText(), spanish);
+  // Study shuffles the cards. Challenge starts at index zero.
+  const match = spanish.match(/^Hablas de (Carlos|Ana|Juan)\. «(.+)»$/);
+  assert(match);
+  const quote = "“" + match[2] + "”";
+  assert.equal(
+    await question.innerText(),
+    "You are talking about " + match[1] + ". " + quote,
+  );
+  assert.equal(await question.getAttribute("lang"), "en");
+  assert.equal(await question.locator('[lang="es"]').innerText(), quote);
   assert.equal(await p.locator("textarea").inputValue(), "My draft");
-  assert(!requests.at(-1).translate.some((t) => t.q.includes("Carlos")));
+  assert(!JSON.stringify(requests.at(-1).translate).includes("hermana"));
+  await shot("context-en");
   await lang.selectOption("es");
+  assert.equal(await question.innerText(), spanish);
   await click("Pausar");
   await click("Desafío");
   assert.equal(
@@ -839,7 +863,7 @@ async function run() {
   await p.getByText(/Write the sentence in English using/).waitFor();
   assert.equal(
     await question.innerText(),
-    "La hermana de Carlos está en clase.",
+    "You are talking about Carlos. “La hermana de él está en clase.”",
   );
   assert(!(await p.locator("main").innerText()).includes("sister"));
   await shot("spanish-context");
@@ -847,7 +871,7 @@ async function run() {
   await shot("spanish-context-mobile");
   await p.locator("textarea").fill("His sister is in class.");
   await click("Comprobar");
-  await p.getByText("¡Bien hecho!").waitFor();
+  await p.getByText("Well done!").waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS", requests.length, dir);
 }

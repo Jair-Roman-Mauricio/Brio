@@ -53,8 +53,26 @@ else {
   });
   app.whenReady().then(() => {
     const dir = app.getPath("userData");
-    session.defaultSession.setPermissionRequestHandler((_, __, cb) =>
-      cb(false),
+    // Only the local main frame may request microphone input. Never grant video.
+    const isApp = (wc, permission, details) =>
+      permission === "media" &&
+      !!win &&
+      wc === win.webContents &&
+      wc.getURL() === pathToFileURL(page).href &&
+      details.isMainFrame !== false &&
+      (!details.requestingUrl || details.requestingUrl === wc.getURL());
+    session.defaultSession.setPermissionCheckHandler(
+      (wc, permission, _origin, details) =>
+        isApp(wc, permission, details) && details.mediaType === "audio",
+    );
+    session.defaultSession.setPermissionRequestHandler(
+      (wc, permission, cb, details) =>
+        cb(
+          isApp(wc, permission, details) &&
+            details.isMainFrame &&
+            details.mediaTypes?.length === 1 &&
+            details.mediaTypes[0] === "audio",
+        ),
     );
     const { atomic, library } = require("./desktop/storage.cjs").createStorage(
       dir,
@@ -72,7 +90,25 @@ else {
       notify: (progress) =>
         win?.webContents.send("resource-progress", progress),
     });
+    let voiceTask;
     const actions = {
+      transcribeVoice: async (samples, model, language) => {
+        if (tasks.active) throw Error("Ya hay una tarea en curso.");
+        const job = new AbortController();
+        voiceTask = tasks.active = job;
+        try {
+          return await require("./desktop/voice.cjs").transcribe(
+            resources,
+            samples,
+            model,
+            language,
+            job.signal,
+          );
+        } finally {
+          voiceTask = tasks.active = null;
+        }
+      },
+      cancelVoice: () => voiceTask?.abort(),
       extract: async (file) => {
         if (tasks.active) throw Error("Ya hay una tarea en curso.");
         tasks.active = new AbortController();
